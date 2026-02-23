@@ -1,2 +1,2 @@
-# MultithreadingLib
-Multithreading library for wide range of tasks with chaining and scheduling features
+# MultithreadingResearchFramework
+Multithreading library for testing and researching different approaches to high performance computing and multithreading
