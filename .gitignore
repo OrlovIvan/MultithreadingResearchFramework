@@ -39,3 +39,6 @@
 
 # debug information files
 *.dwo
+/ThreadPoolLib/x64
+/Multithr.d050faa7
+/x64

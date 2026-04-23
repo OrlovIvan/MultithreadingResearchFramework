@@ -102,6 +102,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(SolutionDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -116,6 +119,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(SolutionDir)include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -123,18 +128,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="include\tp\Task.h" />
-    <ClInclude Include="include\tp\ThreadPool.h" />
+    <ClCompile Include="src\MRFMain.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\core\Shutdown.cpp" />
-    <ClCompile Include="src\core\Task.cpp" />
-    <ClCompile Include="src\core\ThreadPool.cpp" />
-    <ClCompile Include="src\core\Worker.cpp" />
-    <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\profiling\Profiler.cpp" />
-    <ClCompile Include="src\queues\Lock_based_mpmc.cpp" />
-    <ClCompile Include="src\sheduling\Fifo_policy.cpp" />
+    <ProjectReference Include="ThreadPoolLib\ThreadPoolLib.vcxproj">
+      <Project>{eb15e485-c5c8-4c7f-adc5-d76ccbf2410a}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

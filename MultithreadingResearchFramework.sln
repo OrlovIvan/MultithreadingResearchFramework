@@ -7,6 +7,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MultithreadingResearchFrame
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitTests", "UnitTests\UnitTests.vcxproj", "{F99CF194-D0F9-4208-9E24-EA8278101F2A}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ThreadPoolLib", "ThreadPoolLib\ThreadPoolLib.vcxproj", "{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -31,6 +33,14 @@ Global
 		{F99CF194-D0F9-4208-9E24-EA8278101F2A}.Release|x64.Build.0 = Release|x64
 		{F99CF194-D0F9-4208-9E24-EA8278101F2A}.Release|x86.ActiveCfg = Release|Win32
 		{F99CF194-D0F9-4208-9E24-EA8278101F2A}.Release|x86.Build.0 = Release|Win32
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Debug|x64.ActiveCfg = Debug|x64
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Debug|x64.Build.0 = Debug|x64
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Debug|x86.ActiveCfg = Debug|Win32
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Debug|x86.Build.0 = Debug|Win32
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Release|x64.ActiveCfg = Release|x64
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Release|x64.Build.0 = Release|x64
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Release|x86.ActiveCfg = Release|Win32
+		{EB15E485-C5C8-4C7F-ADC5-D76CCBF2410A}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
