@@ -34,6 +34,12 @@ jobs:
     - name: Add MSBuild to PATH
       uses: microsoft/setup-msbuild@v1.0.2
 
+    - name: Setup NuGet
+      uses: NuGet/setup-nuget@v1.1
+
+    - name: Restore Packages
+      run: nuget restore MultithreadingResearchFramework.sln
+
     - name: Build
       run: msbuild MultithreadingResearchFramework.sln /p:Configuration=Release /p:Platform="x64"
       
