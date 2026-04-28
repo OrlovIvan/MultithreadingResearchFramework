@@ -41,7 +41,7 @@ jobs:
       run: nuget restore MultithreadingResearchFramework.sln
 
     - name: Build
-      run: msbuild MultithreadingResearchFramework.sln /p:Configuration=Release /p:Platform="x64
+      run: msbuild MultithreadingResearchFramework.sln /p:Configuration=Release /p:Platform="x64"
 
     - name: Run Google Tests
       run: ${{ github.workspace }}/x64/Release/UnitTests.exe
