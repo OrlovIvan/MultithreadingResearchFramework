@@ -55,7 +55,7 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: cpp-app-release
+        name: MultithreadingResearchFramework-release
         path: |
           ${{ github.workspace }}/x64/Release/*.exe
           ${{ github.workspace }}/x64/Release/*.dll
