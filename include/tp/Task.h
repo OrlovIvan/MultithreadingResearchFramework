@@ -26,6 +26,7 @@ namespace tpool
 		Task& operator=(Task&&) = default;
 
 		const TaskState getState() const { return m_state; }
+		const uint8_t	getPriority() const { return m_priority; }
 
 	private:
 		Task() = default;	// make default constructor inaccessible to avoid creation of an empty Task
