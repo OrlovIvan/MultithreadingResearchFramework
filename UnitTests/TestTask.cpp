@@ -17,3 +17,20 @@ TEST(TestTask, TestTaskPriority)
 	tpool::Task task2(funcObj, 1);
 	EXPECT_EQ(task2.getPriority(), 1);
 }
+
+TEST(TestTask, TestFunctionWork)
+{
+	int testVal{0};
+	auto funcObj = [&]()
+		{
+			testVal++;
+			return;
+		};
+	tpool::Task task(funcObj);
+	task.run();
+
+	EXPECT_EQ(testVal, 1);
+
+	task();
+	EXPECT_EQ(testVal, 2);
+}

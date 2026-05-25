@@ -28,6 +28,17 @@ namespace tpool
 		const TaskState getState() const { return m_state; }
 		const uint8_t	getPriority() const { return m_priority; }
 
+		void operator()() const
+		{
+			run();
+		}
+
+		void run() const
+		{
+			if (m_function)
+				m_function();
+		}
+
 	private:
 		Task() = default;	// make default constructor inaccessible to avoid creation of an empty Task
 
