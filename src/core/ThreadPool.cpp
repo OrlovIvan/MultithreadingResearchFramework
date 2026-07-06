@@ -5,12 +5,7 @@
 namespace tpool
 {
 	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings)
-	{
-		for (size_t i = 0;i < settings.threadCount; ++i)
-		{
-			m_threads.emplace_back(&ThreadPool::ThreadLoop, this);
-		}
-
+	{		
 		switch (settings.queueType)
 		{
 		case TaskQueueType::SimplePriorityQueue:
@@ -26,15 +21,19 @@ namespace tpool
 			// TODO:
 			break;
 		}
+
+		for (size_t i = 0;i < settings.threadCount; ++i)
+		{
+			m_threads.emplace_back(&ThreadPool::workThreadLoop, this, m_stopSource.get_token());
+		}
+
+		if (settings.startImmediate)
+			startThreads();
 	}
 
 	ThreadPool::~ThreadPool()
 	{
-		for (auto& thread : m_threads)
-		{
-			if (thread.joinable())
-				thread.join();
-		}
+		shutdown();
 	}
 
 	void ThreadPool::submit(Task task)
@@ -42,10 +41,39 @@ namespace tpool
 		(*m_taskQueue)->push(task);
 	}
 
-	void ThreadPool::ThreadLoop()
+	void ThreadPool::startThreads()
 	{
-		std::lock_guard<std::mutex> lock(m_mutex);
-		
+		m_start.store(true, std::memory_order_relaxed);
+	}
+
+	void ThreadPool::shutdown()
+	{
+		m_stopSource.request_stop();
+		for (auto& thread : m_threads)
+		{
+			if (thread.joinable())
+			{
+				thread.join();
+			}
+		}
+		m_threads.clear();
+	}
+
+	void ThreadPool::workThreadLoop(std::stop_token stopToken)
+	{
+		while (!m_start.load())
+		{
+			std::this_thread::sleep_for(Microseconds(100));
+		}
+
+		while (!stopToken.stop_requested())
+		{
+			if (auto task = (*m_taskQueue)->pop(); task.has_value())
+			{
+				task.value().run();
+			}
+			std::this_thread::sleep_for(Microseconds(100));
+		}
 	}
 
 	const TaskQueueType ThreadPool::getQueueType() const

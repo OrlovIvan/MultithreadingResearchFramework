@@ -3,15 +3,19 @@
 #include <vector>
 #include <thread>
 #include <mutex>
+#include <chrono>
 #include "Task.h"
 #include "BaseTaskQueue.h"
 
 namespace tpool
 {
+	using Microseconds = std::chrono::microseconds;
+
 	struct ThreadPoolSettings
 	{
 		size_t threadCount{ std::thread::hardware_concurrency() };
 		TaskQueueType queueType{ TaskQueueType::SimplePriorityQueue };
+		bool startImmediate{true};
 	};
 
 	class ThreadPool
@@ -26,13 +30,17 @@ namespace tpool
 			const uint32_t getQueueSize() const { return (*m_taskQueue)->getSize(); }
 
 			void submit(Task task);
+			void startThreads();
+			void shutdown();
 
 		private:
-			void ThreadLoop();
+			void workThreadLoop(std::stop_token stopToken);
 
 			std::vector<std::jthread>			m_threads;
 			std::mutex							m_mutex;
 			ThreadPoolSettings					m_settings;
 			std::unique_ptr<BaseTaskQueue*>		m_taskQueue;
+			std::stop_source					m_stopSource;
+			std::atomic_bool					m_start{false};
 	};
 }
