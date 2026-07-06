@@ -1,21 +1,25 @@
 #include "pch.h"
 #include "tp/Task.h"
 
+using namespace tpool;
+
 TEST(TestTask, TestTaskState)
 {
 	auto funcObj = [&]() {return;};
-	tpool::Task task(funcObj);
-	EXPECT_EQ(task.getState(), tpool::TaskState::Created);
+	Task task(funcObj);
+	EXPECT_EQ(task.getState(), TaskState::Created);
 }
 
 TEST(TestTask, TestTaskPriority)
 {
 	auto funcObj = [&]() {return;};
-	tpool::Task task1(funcObj);
+	Task task1(funcObj);
 	EXPECT_EQ(task1.getPriority(), 0);
 
-	tpool::Task task2(funcObj, 1);
+	Task task2(funcObj, 1);
 	EXPECT_EQ(task2.getPriority(), 1);
+
+	EXPECT_TRUE(task1 < task2);
 }
 
 TEST(TestTask, TestFunctionWork)
@@ -26,11 +30,11 @@ TEST(TestTask, TestFunctionWork)
 			testVal++;
 			return;
 		};
-	tpool::Task task(funcObj);
-	task.run();
-
+	Task task(funcObj);
+	
+	task.run();				// eplicit task running
 	EXPECT_EQ(testVal, 1);
 
-	task();
+	task();					// task running by using operator()
 	EXPECT_EQ(testVal, 2);
 }

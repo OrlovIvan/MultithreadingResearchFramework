@@ -32,6 +32,8 @@ namespace tpool
 		{
 			run();
 		}
+		
+		bool operator<(const Task& other) const { return m_priority < other.m_priority; }
 
 		void run() const
 		{
@@ -40,7 +42,7 @@ namespace tpool
 		}
 
 	private:
-		Task() = default;	// make default constructor inaccessible to avoid creation of an empty Task
+		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
 
 		std::function<void()>	m_function;
 		uint8_t					m_priority;

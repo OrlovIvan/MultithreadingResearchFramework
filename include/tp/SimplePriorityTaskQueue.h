@@ -1,0 +1,25 @@
+#pragma once
+#include "BaseTaskQueue.h"
+#include <queue>
+
+namespace tpool
+{
+	class SimplePriorityTaskQueue : public BaseTaskQueue
+	{
+	public:
+		SimplePriorityTaskQueue()
+		{
+			m_type = TaskQueueType::SimplePriorityQueue;
+		}
+		~SimplePriorityTaskQueue() override;
+
+		bool push(Task) override;
+		std::optional<Task> pop() override;
+		uint32_t getSize() const override { return m_taskQueue.size(); }
+
+	private:
+		bool empty();
+
+		std::priority_queue<Task> m_taskQueue;
+	};
+}
