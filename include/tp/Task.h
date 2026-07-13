@@ -28,17 +28,19 @@ namespace tpool
 		const TaskState getState() const { return m_state; }
 		const uint8_t	getPriority() const { return m_priority; }
 
-		void operator()() const
+		void operator()()
 		{
 			run();
 		}
 		
 		bool operator<(const Task& other) const { return m_priority < other.m_priority; }
 
-		void run() const
+		void run()
 		{
+			m_state = TaskState::Running;
 			if (m_function)
 				m_function();
+			m_state = TaskState::Finished;
 		}
 
 	private:

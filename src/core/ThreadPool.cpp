@@ -63,7 +63,7 @@ namespace tpool
 	{
 		while (!m_start.load())
 		{
-			std::this_thread::sleep_for(Microseconds(100));
+			std::this_thread::sleep_for(Microseconds(1000));
 		}
 
 		while (!stopToken.stop_requested())
@@ -72,7 +72,7 @@ namespace tpool
 			{
 				task.value().run();
 			}
-			std::this_thread::sleep_for(Microseconds(100));
+			std::this_thread::sleep_for(Microseconds(1000));
 		}
 	}
 

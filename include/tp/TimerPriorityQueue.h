@@ -14,10 +14,10 @@ namespace tpool
 		void push(Task&& task);
 		std::optional<Task> pop();
 		bool empty() const;
-		uint32_t size() const { return m_queue.size(); }
+		size_t size() const { return m_queue.size(); }
 
 	private:
-
+		
 		std::queue<Task> m_queue;	//TODO: temporary decision to make it work
 		//BinaryHeap m_queue;		// potential solution for priority growing
 	};

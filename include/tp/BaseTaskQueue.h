@@ -24,7 +24,7 @@ namespace tpool
 		virtual bool push(Task) = 0;
 		virtual std::optional<Task> pop() = 0;
 		TaskQueueType getQueueType() const { return m_type; }
-		virtual uint32_t getSize() const = 0;
+		virtual size_t getSize() const = 0;
 
 	protected:
 		std::mutex		m_mutex;

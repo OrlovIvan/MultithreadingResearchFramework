@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "tp/ThreadPool.h"
 #include "tp/Task.h"
+#include <numeric>
 
 using namespace tpool;
 
@@ -60,19 +61,38 @@ TEST(TestThreadPool, TestThreadPoolTaskPush)
 
 TEST(TestThreadPool, TestThreadPoolTaskRun)
 {
-	ThreadPool poolDefault;
-	std::atomic<int> value = 0;
-	auto funcObj = [&]() {value.fetch_add(1);};
-	Task task(funcObj);
-	for (int i = 0;i < 10;++i)
-	{
-		poolDefault.submit(task);
-	}
+	ThreadPool pool(ThreadPoolSettings{ .startImmediate = false });
+	uint64_t val1{};
+	uint64_t val2{};
+	uint64_t val3{};
+	uint64_t val4{};
 
+	auto funcObj1 = [&]() {val1++;};
+	Task task1(funcObj1);
+	pool.submit(task1);
+
+	auto funcObj2 = [&]() {val2++;};
+	Task task2(funcObj2);
+	pool.submit(task1);
+
+	auto funcObj3 = [&]() {val3++;};
+	Task task3(funcObj3);
+	pool.submit(task3);
+
+	auto funcObj4 = [&]() {val4++;};
+	Task task4(funcObj4);
+	pool.submit(task4);
+
+	pool.startThreads();
 	std::this_thread::sleep_for(Microseconds(10000));
-	poolDefault.shutdown();
+	pool.shutdown();
 
-	EXPECT_EQ(poolDefault.getQueueSize(), 0);
-	EXPECT_EQ(value, 10);
-
+	EXPECT_EQ(pool.getQueueSize(), 0);
+	uint64_t res{};
+	res += val1;
+	res += val2;
+	res += val3;
+	res += val4;
+	
+	EXPECT_EQ(res, 4);
 }

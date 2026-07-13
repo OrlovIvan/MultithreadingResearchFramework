@@ -13,9 +13,9 @@ namespace tpool
 
 	struct ThreadPoolSettings
 	{
-		size_t threadCount{ std::thread::hardware_concurrency() };
-		TaskQueueType queueType{ TaskQueueType::SimplePriorityQueue };
-		bool startImmediate{true};
+		size_t			threadCount{ std::thread::hardware_concurrency() };
+		TaskQueueType	queueType{ TaskQueueType::SimplePriorityQueue };
+		bool			startImmediate{true};
 	};
 
 	class ThreadPool
@@ -27,7 +27,7 @@ namespace tpool
 			size_t getThreadsCount() const { return m_threads.size(); }
 			const ThreadPoolSettings getSettings() const { return m_settings; }
 			const TaskQueueType getQueueType() const;
-			const uint32_t getQueueSize() const { return (*m_taskQueue)->getSize(); }
+			const size_t getQueueSize() const { return (*m_taskQueue)->getSize(); }
 
 			void submit(Task task);
 			void startThreads();

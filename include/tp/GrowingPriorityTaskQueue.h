@@ -16,7 +16,7 @@ namespace tpool
 
 		bool push(Task) override;
 		std::optional<Task> pop() override;
-		uint32_t getSize() const override { return m_taskQueue.size(); }
+		size_t getSize() const override { return m_taskQueue.size(); }
 
 	private:
 		bool empty();
