@@ -13,7 +13,7 @@ namespace tpool
 		}
 		~SimplePriorityTaskQueue() override;
 
-		bool push(Task) override;
+		bool push(Task&&) override;
 		std::optional<Task> pop() override;
 		size_t getSize() const override { return m_taskQueue.size(); }
 

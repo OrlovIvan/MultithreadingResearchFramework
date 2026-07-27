@@ -38,3 +38,10 @@ TEST(TestTask, TestFunctionWork)
 	task();					// task running by using operator()
 	EXPECT_EQ(testVal, 2);
 }
+
+TEST(TestTask, TestTaskId)
+{
+	auto funcObj = [&]() {return;};
+	Task task(funcObj);
+	EXPECT_EQ(task.getTaskId(), 0);
+}

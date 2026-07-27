@@ -21,7 +21,7 @@ namespace tpool
 		BaseTaskQueue() = default;
 		virtual ~BaseTaskQueue() {};
 
-		virtual bool push(Task) = 0;
+		virtual bool push(Task&&) = 0;
 		virtual std::optional<Task> pop() = 0;
 		TaskQueueType getQueueType() const { return m_type; }
 		virtual size_t getSize() const = 0;

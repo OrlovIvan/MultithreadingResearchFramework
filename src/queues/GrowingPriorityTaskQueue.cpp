@@ -6,7 +6,7 @@ GrowingPriorityTaskQueue::~GrowingPriorityTaskQueue()
 {
 }
 
-bool tpool::GrowingPriorityTaskQueue::push(Task task)
+bool tpool::GrowingPriorityTaskQueue::push(Task&& task)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
 	m_taskQueue.push(std::move(task));
@@ -21,7 +21,7 @@ std::optional<Task> tpool::GrowingPriorityTaskQueue::pop()
 	{
 		return task.value();
 	}
-
+	
 	return std::nullopt;
 }
 

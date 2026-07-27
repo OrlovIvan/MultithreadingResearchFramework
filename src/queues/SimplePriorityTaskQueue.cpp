@@ -6,7 +6,7 @@ SimplePriorityTaskQueue::~SimplePriorityTaskQueue()
 {
 }
 
-bool tpool::SimplePriorityTaskQueue::push(Task task)
+bool tpool::SimplePriorityTaskQueue::push(Task&& task)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
 	m_taskQueue.push(std::move(task));
@@ -23,7 +23,7 @@ std::optional<Task> tpool::SimplePriorityTaskQueue::pop()
 
 	Task task = m_taskQueue.top();
 	m_taskQueue.pop();
-
+	
 	return task;
 }
 

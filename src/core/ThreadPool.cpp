@@ -38,7 +38,8 @@ namespace tpool
 
 	void ThreadPool::submit(Task task)
 	{
-		(*m_taskQueue)->push(task);
+		task.setTaskId(m_taskIdGenerator->instance()->getId(), {});
+		(*m_taskQueue)->push(std::move(task));
 	}
 
 	void ThreadPool::startThreads()

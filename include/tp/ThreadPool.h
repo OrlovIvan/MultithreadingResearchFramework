@@ -42,5 +42,6 @@ namespace tpool
 			std::unique_ptr<BaseTaskQueue*>		m_taskQueue;
 			std::stop_source					m_stopSource;
 			std::atomic_bool					m_start{false};
+			TaskIDGenerator*					m_taskIdGenerator{};
 	};
 }

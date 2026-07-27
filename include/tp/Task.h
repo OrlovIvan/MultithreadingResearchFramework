@@ -1,9 +1,47 @@
 #pragma once
 
 #include <functional>
+#include <atomic>
 
 namespace tpool
 {
+	class ThreadPool;
+	using TaskID = uint32_t;
+
+	class TaskKey
+	{
+		friend class ThreadPool;
+	private:
+		TaskKey() {};
+	};
+
+	class TaskIDGenerator
+	{
+	public:
+		TaskIDGenerator* instance()
+		{
+			if (!ptr)
+			{
+				ptr = new TaskIDGenerator();
+			}
+			return ptr;
+		}
+
+		TaskID getId()
+		{
+			return m_id.fetch_add(1, std::memory_order_relaxed);
+		}
+
+	private:
+		static TaskIDGenerator* ptr;
+		TaskIDGenerator()
+		{
+			m_id.store(1, std::memory_order_relaxed);
+		}
+
+		std::atomic<TaskID> m_id;
+	};
+
 	enum class TaskState
 	{
 		None,
@@ -25,8 +63,9 @@ namespace tpool
 		Task& operator=(const Task&) = default;
 		Task& operator=(Task&&) = default;
 
-		const TaskState getState() const { return m_state; }
+		const TaskState getState() const	{ return m_state; }
 		const uint8_t	getPriority() const { return m_priority; }
+		const TaskID	getTaskId() const	{ return m_taskId; }
 
 		void operator()()
 		{
@@ -43,11 +82,14 @@ namespace tpool
 			m_state = TaskState::Finished;
 		}
 
+		void setTaskId(TaskID id, TaskKey key) { m_taskId = id; }
+
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
 
 		std::function<void()>	m_function;
-		uint8_t					m_priority;
+		TaskID					m_taskId{};
+		uint8_t					m_priority{};
 		TaskState				m_state{ TaskState::None };
 	};
 
