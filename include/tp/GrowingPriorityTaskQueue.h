@@ -16,6 +16,7 @@ namespace tpool
 
 		bool push(Task&&) override;
 		std::optional<Task> pop() override;
+		bool erase(TaskID id) override;
 		size_t getSize() const override { return m_taskQueue.size(); }
 
 	private:

@@ -7,13 +7,21 @@
 namespace tpool
 {
 	class ThreadPool;
+	class BaseTaskQueue;
 	using TaskID = uint32_t;
 
-	class TaskKey
+	class TaskIDKey
 	{
 		friend class ThreadPool;
 	private:
-		TaskKey() {};
+		TaskIDKey() {};
+	};
+
+	class TaskStateKey
+	{
+		friend class BaseTaskQueue;
+	private:
+		TaskStateKey() {};
 	};
 
 	class TaskIDGenerator
@@ -83,7 +91,8 @@ namespace tpool
 			m_state = TaskState::Finished;
 		}
 
-		void setTaskId(TaskID id, TaskKey key) { m_taskId = id; }
+		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
+		void setTaskState(TaskState state, TaskStateKey key) { m_state = state;	}
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task

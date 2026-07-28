@@ -43,7 +43,7 @@ TEST(TestThreadPool, TestThreadPoolCreation)
 
 TEST(TestThreadPool, TestThreadPoolTaskPush)
 {
-	ThreadPool poolStopped(ThreadPoolSettings{ .startImmediate = false });
+	ThreadPool poolStopped(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 	auto funcObj = [&]() {return;};
 	Task task1(funcObj);
 
@@ -61,7 +61,7 @@ TEST(TestThreadPool, TestThreadPoolTaskPush)
 
 TEST(TestThreadPool, TestThreadPoolTaskRun)
 {
-	ThreadPool pool(ThreadPoolSettings{ .startImmediate = false });
+	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 	uint64_t val1{};
 	uint64_t val2{};
 	uint64_t val3{};
@@ -97,21 +97,33 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	EXPECT_EQ(res, 4);
 }
 
-TEST(TestTask, TestTaskIdSubmitted)
+TEST(TestThreadPool, TestTaskIdSubmitted)
 {
-	auto funcObj = [&]() {return;};
+	auto funcObj = [&]()
+		{
+			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			return;
+		};
 	Task task1(funcObj);
 	EXPECT_EQ(task1.getTaskId(), 0);
 
 	Task task2(funcObj);
+	EXPECT_EQ(task2.getTaskId(), 0);
 
-	ThreadPool pool(ThreadPoolSettings{ .startImmediate = false });
+	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 
 	auto task1Id = pool.submit(task1);
-	EXPECT_EQ(task1Id, 1);
-	EXPECT_EQ(task1.getTaskId(), 1);
+	EXPECT_FALSE(task1Id == 0);
+	EXPECT_FALSE(task1.getTaskId() == 0);
+	EXPECT_EQ(pool.getTaskState(task1Id), TaskState::Queued);
 
 	auto task2Id = pool.submit(task2);
-	EXPECT_EQ(task2Id, 2);
-	EXPECT_EQ(task2.getTaskId(), 2);
+	EXPECT_FALSE(task2Id == 0);
+	EXPECT_FALSE(task2.getTaskId() == 0);
+	EXPECT_EQ(pool.getTaskState(task2Id), TaskState::Queued);
+
+	pool.startThreads();
+	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	EXPECT_EQ(pool.getTaskState(task1Id), TaskState::Running);
+	EXPECT_EQ(pool.getTaskState(task2Id), TaskState::Running);
 }

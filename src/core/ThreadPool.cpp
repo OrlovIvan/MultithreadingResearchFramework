@@ -27,7 +27,7 @@ namespace tpool
 			m_threads.emplace_back(&ThreadPool::workThreadLoop, this, m_stopSource.get_token());
 		}
 
-		if (settings.startImmediate)
+		if (settings.startCondition == ThreadPoolCreationState::ImmediateRun)
 			startThreads();
 	}
 
@@ -88,6 +88,11 @@ namespace tpool
 		if (m_taskQueue != nullptr)
 			return (*m_taskQueue)->getQueueType();
 		return TaskQueueType::Error;
+	}
+
+	TaskState ThreadPool::getTaskState(TaskID id)
+	{
+		return (*m_taskQueue)->getTaskState(id);
 	}
 
 }// namespace tpool

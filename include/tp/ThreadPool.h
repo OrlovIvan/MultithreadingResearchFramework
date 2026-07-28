@@ -10,12 +10,20 @@
 namespace tpool
 {
 	using Microseconds = std::chrono::microseconds;
+	using Milliseconds = std::chrono::milliseconds;
+
+	enum class ThreadPoolCreationState
+	{
+		Suspended,
+		ImmediateRun
+	};
+
 
 	struct ThreadPoolSettings
 	{
-		size_t			threadCount{ std::thread::hardware_concurrency() };
-		TaskQueueType	queueType{ TaskQueueType::SimplePriorityQueue };
-		bool			startImmediate{true};
+		size_t							threadCount{ std::thread::hardware_concurrency() };
+		TaskQueueType					queueType{ TaskQueueType::SimplePriorityQueue };
+		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::ImmediateRun };
 	};
 
 	class ThreadPool
@@ -32,6 +40,8 @@ namespace tpool
 			TaskID submit(Task& task);
 			void startThreads();
 			void shutdown();
+
+			TaskState getTaskState(TaskID id);
 
 		private:
 			void workThreadLoop(std::stop_token stopToken);
