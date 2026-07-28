@@ -36,10 +36,13 @@ namespace tpool
 		shutdown();
 	}
 
-	void ThreadPool::submit(Task task)
+	TaskID ThreadPool::submit(Task& task)
 	{
-		task.setTaskId(m_taskIdGenerator->instance()->getId(), {});
-		(*m_taskQueue)->push(std::move(task));
+		TaskID taskId{ m_taskIdGenerator->instance()->getId() };
+		task.setTaskId(taskId, {});
+		if((*m_taskQueue)->push(std::move(Task(task))))
+			return taskId;
+		return 0;
 	}
 
 	void ThreadPool::startThreads()
@@ -49,6 +52,9 @@ namespace tpool
 
 	void ThreadPool::shutdown()
 	{
+		if (!m_start)
+			startThreads();
+
 		m_stopSource.request_stop();
 		for (auto& thread : m_threads)
 		{

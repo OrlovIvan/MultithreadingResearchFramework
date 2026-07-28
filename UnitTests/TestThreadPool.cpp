@@ -96,3 +96,22 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	
 	EXPECT_EQ(res, 4);
 }
+
+TEST(TestTask, TestTaskIdSubmitted)
+{
+	auto funcObj = [&]() {return;};
+	Task task1(funcObj);
+	EXPECT_EQ(task1.getTaskId(), 0);
+
+	Task task2(funcObj);
+
+	ThreadPool pool(ThreadPoolSettings{ .startImmediate = false });
+
+	auto task1Id = pool.submit(task1);
+	EXPECT_EQ(task1Id, 1);
+	EXPECT_EQ(task1.getTaskId(), 1);
+
+	auto task2Id = pool.submit(task2);
+	EXPECT_EQ(task2Id, 2);
+	EXPECT_EQ(task2.getTaskId(), 2);
+}

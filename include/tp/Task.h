@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <atomic>
+#include <iostream>
 
 namespace tpool
 {
@@ -56,7 +57,7 @@ namespace tpool
 	class Task
 	{
 	public:
-		Task(std::function<void()> function, uint8_t priority = 0);
+		Task(std::function<void()> function, uint8_t priority = 0, std::string description = "");
 
 		Task(const Task&) = default;
 		Task(Task&&) = default;
@@ -91,6 +92,7 @@ namespace tpool
 		TaskID					m_taskId{};
 		uint8_t					m_priority{};
 		TaskState				m_state{ TaskState::None };
+		std::string				m_description;
 	};
 
 } //namespace tpool

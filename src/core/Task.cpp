@@ -4,7 +4,8 @@ using namespace tpool;
 
 TaskIDGenerator* TaskIDGenerator::ptr = nullptr;
 
-Task::Task(std::function<void()> function, uint8_t priority) : m_function(std::move(function)), m_priority(priority)
+Task::Task(std::function<void()> function, uint8_t priority, std::string description)
+    : m_function(std::move(function)), m_priority(priority), m_description(description)
 {
 	m_state = TaskState::Created;
 }

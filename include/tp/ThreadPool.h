@@ -29,7 +29,7 @@ namespace tpool
 			const TaskQueueType getQueueType() const;
 			const size_t getQueueSize() const { return (*m_taskQueue)->getSize(); }
 
-			void submit(Task task);
+			TaskID submit(Task& task);
 			void startThreads();
 			void shutdown();
 
