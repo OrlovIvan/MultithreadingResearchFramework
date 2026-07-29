@@ -21,9 +21,7 @@ std::optional<Task> GrowingPriorityTaskQueue::pop()
 
 	if (auto result = m_taskQueue.pop(); result.has_value())
 	{
-		Task task = result.value();
-		BaseTaskQueue::setTaskState(task, TaskState::Running); // make this task a new state
-		return task;
+		return result.value();
 	}
 	
 	return std::nullopt;
@@ -31,7 +29,7 @@ std::optional<Task> GrowingPriorityTaskQueue::pop()
 
 bool GrowingPriorityTaskQueue::erase(TaskID id)
 {
-	//TODO:
+	//TODO: erase task directly from the queue
 	return true;
 }
 

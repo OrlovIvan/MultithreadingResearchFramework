@@ -127,3 +127,69 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 	EXPECT_EQ(pool.getTaskState(task1Id), TaskState::Running);
 	EXPECT_EQ(pool.getTaskState(task2Id), TaskState::Running);
 }
+
+TEST(TestThreadPool, TestTaskFinishedAndFailed)
+{
+	auto funcObjThrow = [&]()
+		{
+			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			throw std::exception("Function failed");
+		};
+	auto funcObjSuccess = [&]()
+		{
+			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			return;
+		};
+
+	Task task1(funcObjThrow);
+	Task task2(funcObjSuccess);
+
+	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+
+	pool.submit(task1);
+	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Queued);
+
+	pool.submit(task2);
+	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Queued);
+
+	pool.startThreads();
+	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Running);
+	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Running);
+	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Failed);
+	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Finished);
+}
+
+TEST(TestThreadPool, TestCancelTask)
+{
+	auto funcObj = [&]()
+		{
+			std::this_thread::sleep_for(tpool::Milliseconds(100));
+		};
+	auto funcObj2 = [&]()
+		{
+			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			return;
+		};
+
+	Task task1(funcObj);
+	Task task2(funcObj2);
+
+	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+
+	pool.submit(task1);
+	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Queued);
+
+	pool.submit(task2);
+	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Queued);
+
+	pool.cancelTask(task2.getTaskId());
+	pool.startThreads();
+	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Running);
+	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Cancelled);
+	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Finished);
+	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Cancelled);
+}

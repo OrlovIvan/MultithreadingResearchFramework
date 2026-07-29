@@ -45,6 +45,11 @@ namespace tpool
 			m_taskState[task.getTaskId()] = task.getState();
 		}
 
+		void saveTaskStateToMap(TaskID taskId, TaskState state)
+		{
+			m_taskState[taskId] = state;
+		}
+
 	protected:
 		std::mutex								m_mutex;
 		TaskQueueType							m_type{ TaskQueueType::Error };

@@ -25,15 +25,15 @@ std::optional<Task> SimplePriorityTaskQueue::pop()
 
 	Task task{ m_taskQueue.top() };
 	m_taskQueue.pop();
-
-	BaseTaskQueue::setTaskState(task, TaskState::Running); // make this task a new state
 	
 	return task;
 }
 
 bool SimplePriorityTaskQueue::erase(TaskID id)
 {
-	//TODO:
+	// std::priority_queue doesn't support find() and popping from the middle
+	// A task to be erased will be marked as cancelled and will not be executed
+	BaseTaskQueue::saveTaskStateToMap(id, TaskState::Cancelled); // make this task a new state
 	return true;
 }
 

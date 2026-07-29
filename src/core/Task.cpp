@@ -9,49 +9,24 @@ Task::Task(std::function<void()> function, uint8_t priority, std::string descrip
 {
 	m_state = TaskState::Created;
 }
-/*
-class Secret
+
+std::string getStateName(TaskState state)
 {
-    class ConstructorKey
-    {
-        friend class SecretFactory;
-    private:
-        ConstructorKey() {};
-        ConstructorKey(ConstructorKey const&)
-            = default;
-    };
-
-public:
-    //Whoever can provide a key has access:
-    explicit Secret(std::string str,
-        ConstructorKey) : data(std::move(str)) {
-    }
-private:
-    //these stay private, since Secret itself has
-    // no friends any more
-    void addData(std::string const& moreData);
-    std::string data;
-};
-
-class SecretFactory
-{
-public:
-    Secret getSecret(std::string str) {
-        return Secret{ std::move(str), {} };
-        //OK, SecretFactory can access
-    }
-    // void modify(Secret& secret, 
-    // std::string const& additionalData) {
-    //   secret.addData(additionalData);   //ERROR:
-    //       // void Secret::addData(const string&)
-    //                                // is private
-    // }
-};
-
-int main() {
-    Secret s{ "foo?", {} };    //ERROR:
-    // Secret::ConstructorKey::ConstructorKey()
-    // is private
-    SecretFactory sf;
-    Secret s = sf.getSecret("moo!"); //OK
-}*/
+	switch (state)
+	{
+	case TaskState::Cancelled:
+		return "Cancelled";
+	case TaskState::Queued:
+		return "Queued";
+	case TaskState::Running:
+		return "Running";
+	case TaskState::Waiting:
+		return "Waiting";
+	case TaskState::Finished:
+		return "Finished";
+	case TaskState::Failed:
+		return "Failed";
+	case TaskState::Created:
+		return "Created";
+	}
+}

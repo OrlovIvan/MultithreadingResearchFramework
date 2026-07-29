@@ -27,7 +27,7 @@ namespace tpool
 			m_threads.emplace_back(&ThreadPool::workThreadLoop, this, m_stopSource.get_token());
 		}
 
-		if (settings.startCondition == ThreadPoolCreationState::ImmediateRun)
+		if (settings.startCondition == ThreadPoolCreationState::Running)
 			startThreads();
 	}
 
@@ -47,12 +47,12 @@ namespace tpool
 
 	void ThreadPool::startThreads()
 	{
-		m_start.store(true, std::memory_order_relaxed);
+		m_startThreads.store(true, std::memory_order_relaxed);
 	}
 
 	void ThreadPool::shutdown()
 	{
-		if (!m_start)
+		if (!m_startThreads)
 			startThreads();
 
 		m_stopSource.request_stop();
@@ -68,7 +68,7 @@ namespace tpool
 
 	void ThreadPool::workThreadLoop(std::stop_token stopToken)
 	{
-		while (!m_start.load())
+		while (!m_startThreads.load())
 		{
 			std::this_thread::sleep_for(Microseconds(1000));
 		}
@@ -77,7 +77,17 @@ namespace tpool
 		{
 			if (auto task = (*m_taskQueue)->pop(); task.has_value())
 			{
-				task.value().run();
+				Task& taskObj = task.value();
+				if ((*m_taskQueue)->getTaskState(taskObj.getTaskId()) != TaskState::Cancelled)
+				{
+					(*m_taskQueue)->setTaskState(taskObj, TaskState::Running); // make this task a new state
+					taskObj.run();
+					(*m_taskQueue)->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
+				}
+				else
+				{
+					(*m_taskQueue)->setTaskState(taskObj, TaskState::Cancelled); // if this task was cancelled, set task state to Cancelled
+				}
 			}
 			std::this_thread::sleep_for(Microseconds(1000));
 		}
@@ -93,6 +103,11 @@ namespace tpool
 	TaskState ThreadPool::getTaskState(TaskID id)
 	{
 		return (*m_taskQueue)->getTaskState(id);
+	}
+
+	bool ThreadPool::cancelTask(TaskID id)
+	{
+		return (*m_taskQueue)->erase(id);
 	}
 
 }// namespace tpool

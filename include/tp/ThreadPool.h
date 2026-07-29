@@ -15,7 +15,7 @@ namespace tpool
 	enum class ThreadPoolCreationState
 	{
 		Suspended,
-		ImmediateRun
+		Running
 	};
 
 
@@ -23,7 +23,7 @@ namespace tpool
 	{
 		size_t							threadCount{ std::thread::hardware_concurrency() };
 		TaskQueueType					queueType{ TaskQueueType::SimplePriorityQueue };
-		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::ImmediateRun };
+		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
 	};
 
 	class ThreadPool
@@ -42,6 +42,7 @@ namespace tpool
 			void shutdown();
 
 			TaskState getTaskState(TaskID id);
+			bool cancelTask(TaskID id);
 
 		private:
 			void workThreadLoop(std::stop_token stopToken);
@@ -51,7 +52,7 @@ namespace tpool
 			ThreadPoolSettings					m_settings;
 			std::unique_ptr<BaseTaskQueue*>		m_taskQueue;
 			std::stop_source					m_stopSource;
-			std::atomic_bool					m_start{false};
-			TaskIDGenerator*					m_taskIdGenerator{};
+			std::atomic_bool					m_startThreads{false};
+			TaskIDGenerator*					m_taskIdGenerator{nullptr};
 	};
 }

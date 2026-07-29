@@ -59,6 +59,7 @@ namespace tpool
 		Running,
 		Waiting,
 		Finished,
+		Failed,
 		Cancelled
 	};
 
@@ -85,9 +86,16 @@ namespace tpool
 
 		void run()
 		{
-			m_state = TaskState::Running;
-			if (m_function)
-				m_function();
+			try
+			{
+				if (m_function)
+					m_function();
+			}
+			catch (...)
+			{
+				m_state = TaskState::Failed;
+				return;
+			}
 			m_state = TaskState::Finished;
 		}
 
@@ -103,5 +111,7 @@ namespace tpool
 		TaskState				m_state{ TaskState::None };
 		std::string				m_description;
 	};
+
+	std::string getStateName(TaskState state);
 
 } //namespace tpool
