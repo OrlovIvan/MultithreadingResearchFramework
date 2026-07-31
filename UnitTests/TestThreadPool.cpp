@@ -133,17 +133,17 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 	auto task1Id = pool.submit(task1);
 	EXPECT_FALSE(task1Id == 0);
 	EXPECT_FALSE(task1.getTaskId() == 0);
-	EXPECT_EQ(pool.getTaskState(task1Id), TaskState::Queued);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Queued));
 
 	auto task2Id = pool.submit(task2);
 	EXPECT_FALSE(task2Id == 0);
 	EXPECT_FALSE(task2.getTaskId() == 0);
-	EXPECT_EQ(pool.getTaskState(task2Id), TaskState::Queued);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2Id)), tpool::getStateName(TaskState::Queued));
 
 	pool.startThreads();
 	std::this_thread::sleep_for(tpool::Milliseconds(50));
-	EXPECT_EQ(pool.getTaskState(task1Id), TaskState::Running);
-	EXPECT_EQ(pool.getTaskState(task2Id), TaskState::Running);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Running));
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2Id)), tpool::getStateName(TaskState::Running));
 }
 
 TEST(TestThreadPool, TestTaskFinishedAndFailed)
@@ -165,18 +165,18 @@ TEST(TestThreadPool, TestTaskFinishedAndFailed)
 	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 
 	pool.submit(task1);
-	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Queued);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Queued));
 
 	pool.submit(task2);
-	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Queued);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Queued));
 
 	pool.startThreads();
 	std::this_thread::sleep_for(tpool::Milliseconds(50));
-	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Running);
-	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Running);
-	std::this_thread::sleep_for(tpool::Milliseconds(50));
-	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Failed);
-	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Finished);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Running));
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Running));
+	pool.shutdown();
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Failed));
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Finished));
 }
 
 TEST(TestThreadPool, TestCancelTask)
