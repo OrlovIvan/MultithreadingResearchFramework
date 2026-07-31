@@ -3,12 +3,22 @@
 #include <functional>
 #include <atomic>
 #include <iostream>
+#include <sstream>
+#include <chrono>
 
 namespace tpool
 {
 	class ThreadPool;
 	class BaseTaskQueue;
+
 	using TaskID = uint32_t;
+	using TimeStamp = std::chrono::system_clock::time_point;
+	using TimePoint = std::chrono::steady_clock::time_point;
+	using SystemClock = std::chrono::system_clock;
+
+	using Microseconds = std::chrono::microseconds;
+	using Milliseconds = std::chrono::milliseconds;
+	using HighResClock = std::chrono::high_resolution_clock;
 
 	class TaskIDKey
 	{
@@ -63,6 +73,15 @@ namespace tpool
 		Cancelled
 	};
 
+	struct TaskTimeStamps
+	{
+		TimeStamp	createTime;
+		TimeStamp	startTime;
+		TimeStamp	finishTime;
+		TimePoint	startTimePoint;
+		TimePoint	finishTimePoint;
+	};
+
 	class Task
 	{
 	public:
@@ -86,6 +105,8 @@ namespace tpool
 
 		void run()
 		{
+			m_timeStamps.startTime = SystemClock::now();
+			m_timeStamps.startTimePoint = HighResClock::now();
 			try
 			{
 				if (m_function)
@@ -97,10 +118,17 @@ namespace tpool
 				return;
 			}
 			m_state = TaskState::Finished;
+			m_timeStamps.finishTime = SystemClock::now();
+			m_timeStamps.finishTimePoint = HighResClock::now();
 		}
 
 		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
 		void setTaskState(TaskState state, TaskStateKey key) { m_state = state;	}
+
+		TimeStamp getCreationTime() const {	return m_timeStamps.createTime;	}
+		TimeStamp getStartTime() const { return m_timeStamps.startTime; }
+		TimeStamp getFinishTime() const { return m_timeStamps.finishTime; }
+		Microseconds getDurationTimeUs() const { return std::chrono::duration_cast<Microseconds>(m_timeStamps.finishTimePoint - m_timeStamps.startTimePoint); }
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
@@ -110,6 +138,7 @@ namespace tpool
 		uint8_t					m_priority{};
 		TaskState				m_state{ TaskState::None };
 		std::string				m_description;
+		TaskTimeStamps			m_timeStamps;
 	};
 
 	std::string getStateName(TaskState state);

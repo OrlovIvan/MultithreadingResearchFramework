@@ -67,19 +67,35 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	uint64_t val3{};
 	uint64_t val4{};
 
-	auto funcObj1 = [&]() {val1++;};
+	auto funcObj1 = [&]()
+		{
+		val1++;
+		std::this_thread::sleep_for(Microseconds(50));
+		};
 	Task task1(funcObj1);
 	pool.submit(task1);
 
-	auto funcObj2 = [&]() {val2++;};
+	auto funcObj2 = [&]()
+		{
+			val2++;
+			std::this_thread::sleep_for(Microseconds(50));
+		};
 	Task task2(funcObj2);
 	pool.submit(task1);
 
-	auto funcObj3 = [&]() {val3++;};
+	auto funcObj3 = [&]()
+		{
+			val3++;
+			std::this_thread::sleep_for(Microseconds(50));
+		};
 	Task task3(funcObj3);
 	pool.submit(task3);
 
-	auto funcObj4 = [&]() {val4++;};
+	auto funcObj4 = [&]()
+		{
+			val4++;
+			std::this_thread::sleep_for(Microseconds(50));
+		};
 	Task task4(funcObj4);
 	pool.submit(task4);
 
@@ -95,6 +111,8 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	res += val4;
 	
 	EXPECT_EQ(res, 4);
+
+	std::cout << pool.getLog() << std::endl;
 }
 
 TEST(TestThreadPool, TestTaskIdSubmitted)

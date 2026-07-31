@@ -9,15 +9,11 @@
 
 namespace tpool
 {
-	using Microseconds = std::chrono::microseconds;
-	using Milliseconds = std::chrono::milliseconds;
-
 	enum class ThreadPoolCreationState
 	{
 		Suspended,
 		Running
 	};
-
 
 	struct ThreadPoolSettings
 	{
@@ -43,9 +39,13 @@ namespace tpool
 
 			TaskState getTaskState(TaskID id);
 			bool cancelTask(TaskID id);
+			std::string getLog() const { return m_stream.str(); }
 
 		private:
 			void workThreadLoop(std::stop_token stopToken);
+			void pushToLog(const std::string& str);
+			void pushToLog(const std::string& str, TimeStamp time);
+			void pushToLog(const Task& task);
 
 			std::vector<std::jthread>			m_threads;
 			std::mutex							m_mutex;
@@ -54,5 +54,7 @@ namespace tpool
 			std::stop_source					m_stopSource;
 			std::atomic_bool					m_startThreads{false};
 			TaskIDGenerator*					m_taskIdGenerator{nullptr};
+
+			std::ostringstream					m_stream;
 	};
 }

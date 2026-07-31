@@ -47,11 +47,13 @@ namespace tpool
 
 	void ThreadPool::startThreads()
 	{
+		pushToLog("Main thread. Time ThreadPool start: ", std::chrono::system_clock::now());
 		m_startThreads.store(true, std::memory_order_relaxed);
 	}
 
 	void ThreadPool::shutdown()
 	{
+		pushToLog("Main thread shutting down at: ", std::chrono::system_clock::now());
 		if (!m_startThreads)
 			startThreads();
 
@@ -64,6 +66,7 @@ namespace tpool
 			}
 		}
 		m_threads.clear();
+		pushToLog("Main thread is shut down at: ", std::chrono::system_clock::now());
 	}
 
 	void ThreadPool::workThreadLoop(std::stop_token stopToken)
@@ -82,7 +85,8 @@ namespace tpool
 				{
 					(*m_taskQueue)->setTaskState(taskObj, TaskState::Running); // make this task a new state
 					taskObj.run();
-					(*m_taskQueue)->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
+					(*m_taskQueue)->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue					
+					pushToLog(taskObj);
 				}
 				else
 				{
@@ -108,6 +112,29 @@ namespace tpool
 	bool ThreadPool::cancelTask(TaskID id)
 	{
 		return (*m_taskQueue)->erase(id);
+	}
+
+	void ThreadPool::pushToLog(const std::string& str)
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		m_stream << str << std::endl;
+	}
+
+	void ThreadPool::pushToLog(const std::string& str, TimeStamp time)
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		m_stream << str << " " << time << std::endl;
+	}
+
+	void ThreadPool::pushToLog(const Task& task)
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		m_stream << "Task: " << task.getTaskId();
+		m_stream << ". CreationTime: " << task.getCreationTime();
+		m_stream << ". StartTime: " << task.getStartTime();
+		m_stream << ". FinishTime: " << task.getFinishTime();
+		m_stream << ". Duration: " << task.getDurationTimeUs();
+		m_stream << std::endl;
 	}
 
 }// namespace tpool

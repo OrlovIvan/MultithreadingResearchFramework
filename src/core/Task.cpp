@@ -8,6 +8,7 @@ Task::Task(std::function<void()> function, uint8_t priority, std::string descrip
     : m_function(std::move(function)), m_priority(priority), m_description(description)
 {
 	m_state = TaskState::Created;
+	m_timeStamps.createTime = SystemClock::now();
 }
 
 std::string getStateName(TaskState state)
