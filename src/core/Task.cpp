@@ -11,7 +11,7 @@ Task::Task(std::function<void()> function, uint8_t priority, std::string descrip
 	m_timeStamps.createTime = SystemClock::now();
 }
 
-std::string getStateName(TaskState state)
+std::string tpool::getStateName(TaskState state)
 {
 	switch (state)
 	{

@@ -205,9 +205,10 @@ TEST(TestThreadPool, TestCancelTask)
 	pool.cancelTask(task2.getTaskId());
 	pool.startThreads();
 	std::this_thread::sleep_for(tpool::Milliseconds(50));
-	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Running);
-	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Cancelled);
-	std::this_thread::sleep_for(tpool::Milliseconds(50));
-	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Finished);
-	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Cancelled);
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Running));
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Cancelled));
+	
+	pool.shutdown();
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Finished));
+	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Cancelled));
 }
