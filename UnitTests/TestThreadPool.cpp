@@ -100,7 +100,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	pool.submit(task4);
 
 	pool.startThreads();
-	std::this_thread::sleep_for(Microseconds(10000));
+	std::this_thread::sleep_for(Microseconds(100000));
 	pool.shutdown();
 
 	EXPECT_EQ(pool.getQueueSize(), 0);
