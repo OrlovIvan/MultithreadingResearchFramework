@@ -7,8 +7,40 @@ TaskIDGenerator* TaskIDGenerator::ptr = nullptr;
 Task::Task(std::function<void()> function, uint8_t priority, std::string description)
     : m_function(std::move(function)), m_priority(priority), m_description(description)
 {
-	m_state = TaskState::Created;
-	m_timeStamps.createTime = SystemClock::now();
+	setTaskState(TaskState::Created, {});
+}
+
+inline void Task::setTaskState(TaskState state, TaskStateKey key)
+{
+	m_state = state;
+	switch (m_state)
+	{
+	case TaskState::Created:
+		{
+			m_timeStamps.createTime = SystemClock::now();
+		}
+		break;
+	case TaskState::Queued:
+		{
+			m_timeStamps.queuedTimePoint = HighResClock::now();
+		}
+		break;
+	case TaskState::Running:
+		{
+			m_timeStamps.startTime = SystemClock::now();
+			m_timeStamps.startTimePoint = HighResClock::now();
+			m_timeStamps.finishTime = m_timeStamps.startTime;
+			m_timeStamps.finishTimePoint = m_timeStamps.startTimePoint;
+		}
+		break;
+	case TaskState::Finished:
+	case TaskState::Failed:
+		{
+			m_timeStamps.finishTime = SystemClock::now();
+			m_timeStamps.finishTimePoint = HighResClock::now();
+		}
+		break;
+	}
 }
 
 std::string tpool::getStateName(TaskState state)

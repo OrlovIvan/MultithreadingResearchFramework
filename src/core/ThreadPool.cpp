@@ -116,24 +116,26 @@ namespace tpool
 
 	void ThreadPool::pushToLog(const std::string& str)
 	{
-		std::lock_guard<std::mutex> lock(m_mutex);
+		std::lock_guard<std::mutex> lock(m_logMutex);
 		m_stream << str << std::endl;
 	}
 
 	void ThreadPool::pushToLog(const std::string& str, TimeStamp time)
 	{
-		std::lock_guard<std::mutex> lock(m_mutex);
+		std::lock_guard<std::mutex> lock(m_logMutex);
 		m_stream << str << " " << time << std::endl;
 	}
 
 	void ThreadPool::pushToLog(const Task& task)
 	{
-		std::lock_guard<std::mutex> lock(m_mutex);
+		std::lock_guard<std::mutex> lock(m_logMutex);
 		m_stream << "Task: " << task.getTaskId();
-		m_stream << ". CreationTime: " << task.getCreationTime();
-		m_stream << ". StartTime: " << task.getStartTime();
-		m_stream << ". FinishTime: " << task.getFinishTime();
-		m_stream << ". Duration: " << task.getDurationTimeUs();
+		m_stream << ".\t Created: " << task.getCreationTime();
+		m_stream << ".\t Started: " << task.getStartTime();
+		m_stream << ".\t Finished: " << task.getFinishTime();
+		m_stream << ".\t Queued for: " << task.getRunDurationTimeUs();
+		m_stream << ".\t Ran for: " << task.getQueuedDurationTimeUs();
+
 		m_stream << std::endl;
 	}
 

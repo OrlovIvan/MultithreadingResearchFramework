@@ -36,22 +36,20 @@ namespace tpool
 
 		void setTaskState(Task& task, TaskState state)
 		{
+			std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			task.setTaskState(state, {});
-			saveTaskStateToMap(task);
-		}
-
-		void saveTaskStateToMap(const Task& task)
-		{
 			m_taskState[task.getTaskId()] = task.getState();
 		}
 
 		void saveTaskStateToMap(TaskID taskId, TaskState state)
 		{
+			std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			m_taskState[taskId] = state;
 		}
 
 	protected:
-		std::mutex								m_mutex;
+		std::mutex								m_queueOperationMutex;
+		std::mutex								m_taskStateMutex;
 		TaskQueueType							m_type{ TaskQueueType::Error };
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};

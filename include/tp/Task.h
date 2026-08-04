@@ -30,6 +30,7 @@ namespace tpool
 	class TaskStateKey
 	{
 		friend class BaseTaskQueue;
+		friend class Task;
 	private:
 		TaskStateKey() {};
 	};
@@ -67,7 +68,7 @@ namespace tpool
 		Created,
 		Queued,
 		Running,
-		Waiting,
+		Waiting,	//TODO:
 		Finished,
 		Failed,
 		Cancelled
@@ -78,6 +79,8 @@ namespace tpool
 		TimeStamp	createTime;
 		TimeStamp	startTime;
 		TimeStamp	finishTime;
+
+		TimePoint	queuedTimePoint;
 		TimePoint	startTimePoint;
 		TimePoint	finishTimePoint;
 	};
@@ -105,8 +108,6 @@ namespace tpool
 
 		void run()
 		{
-			m_timeStamps.startTime = SystemClock::now();
-			m_timeStamps.startTimePoint = HighResClock::now();
 			try
 			{
 				if (m_function)
@@ -114,21 +115,20 @@ namespace tpool
 			}
 			catch (...)
 			{
-				m_state = TaskState::Failed;
+				setTaskState(TaskState::Failed, {});
 				return;
 			}
-			m_state = TaskState::Finished;
-			m_timeStamps.finishTime = SystemClock::now();
-			m_timeStamps.finishTimePoint = HighResClock::now();
+			setTaskState(TaskState::Finished, {});
 		}
 
 		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
-		void setTaskState(TaskState state, TaskStateKey key) { m_state = state;	}
+		void setTaskState(TaskState state, TaskStateKey key);
 
 		TimeStamp getCreationTime() const {	return m_timeStamps.createTime;	}
 		TimeStamp getStartTime() const { return m_timeStamps.startTime; }
 		TimeStamp getFinishTime() const { return m_timeStamps.finishTime; }
-		Microseconds getDurationTimeUs() const { return std::chrono::duration_cast<Microseconds>(m_timeStamps.finishTimePoint - m_timeStamps.startTimePoint); }
+		Microseconds getRunDurationTimeUs() const { return std::chrono::duration_cast<Microseconds>(m_timeStamps.finishTimePoint - m_timeStamps.startTimePoint); }
+		Microseconds getQueuedDurationTimeUs() const { return std::chrono::duration_cast<Microseconds>(m_timeStamps.startTimePoint - m_timeStamps.queuedTimePoint); }
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task

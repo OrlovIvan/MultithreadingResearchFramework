@@ -48,7 +48,7 @@ namespace tpool
 			void pushToLog(const Task& task);
 
 			std::vector<std::jthread>			m_threads;
-			std::mutex							m_mutex;
+			std::mutex							m_logMutex;
 			ThreadPoolSettings					m_settings;
 			std::unique_ptr<BaseTaskQueue*>		m_taskQueue;
 			std::stop_source					m_stopSource;

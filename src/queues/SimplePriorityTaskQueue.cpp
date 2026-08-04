@@ -8,7 +8,7 @@ SimplePriorityTaskQueue::~SimplePriorityTaskQueue()
 
 bool SimplePriorityTaskQueue::push(Task&& task)
 {
-	std::lock_guard<std::mutex> lock(m_mutex);
+	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 	BaseTaskQueue::setTaskState(task, TaskState::Queued); // make this task a new state
 
 	m_taskQueue.push(std::move(task));
@@ -17,7 +17,7 @@ bool SimplePriorityTaskQueue::push(Task&& task)
 
 std::optional<Task> SimplePriorityTaskQueue::pop()
 {
-	std::lock_guard<std::mutex> lock(m_mutex);
+	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 	if (m_taskQueue.empty())
 	{
 		return std::nullopt;
@@ -39,6 +39,6 @@ bool SimplePriorityTaskQueue::erase(TaskID id)
 
 bool SimplePriorityTaskQueue::empty()
 {
-	std::lock_guard<std::mutex> lock(m_mutex);
+	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 	return m_taskQueue.empty();
 }
