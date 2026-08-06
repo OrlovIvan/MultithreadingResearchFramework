@@ -132,14 +132,21 @@
   <ItemGroup>
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
     <ClInclude Include="..\include\tp\GrowingPriorityTaskQueue.h" />
+    <ClInclude Include="..\include\tp\Profiler.h" />
+    <ClInclude Include="..\include\tp\QueueCreator.h" />
+    <ClInclude Include="..\include\tp\Settings.h" />
     <ClInclude Include="..\include\tp\SimplePriorityTaskQueue.h" />
     <ClInclude Include="..\include\tp\Task.h" />
+    <ClInclude Include="..\include\tp\TaskIDGenerator.h" />
     <ClInclude Include="..\include\tp\ThreadPool.h" />
     <ClInclude Include="..\include\tp\TimerPriorityQueue.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\core\QueueCreator.cpp" />
+    <ClCompile Include="..\src\core\Settings.cpp" />
     <ClCompile Include="..\src\core\Shutdown.cpp" />
     <ClCompile Include="..\src\core\Task.cpp" />
+    <ClCompile Include="..\src\core\TaskIDGenerator.cpp" />
     <ClCompile Include="..\src\core\ThreadPool.cpp" />
     <ClCompile Include="..\src\core\Worker.cpp" />
     <ClCompile Include="..\src\profiling\Profiler.cpp" />

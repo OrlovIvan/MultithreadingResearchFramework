@@ -1,7 +1,15 @@
 #include "pch.h"
 #include "tp/Task.h"
+#include "tp/Settings.h"
 
 using namespace tpool;
+
+TEST(TestTask, GlobalSettingsInit)
+{
+#ifdef _DEBUG
+	GlobalSettings::instance(true);
+#endif
+}
 
 TEST(TestTask, TestTaskState)
 {

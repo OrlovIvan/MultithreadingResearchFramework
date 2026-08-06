@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "tp/ThreadPool.h"
 #include "tp/Task.h"
+#include "tp/Settings.h"
 #include <numeric>
 
 using namespace tpool;
@@ -112,7 +113,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	
 	EXPECT_EQ(res, 4);
 
-	//std::cout << pool.getLog() << std::endl;
+	std::cout << pool.getLog() << std::endl;
 }
 
 TEST(TestThreadPool, TestTaskIdSubmitted)

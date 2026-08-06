@@ -5,7 +5,8 @@
 #include <mutex>
 #include <chrono>
 #include "Task.h"
-#include "BaseTaskQueue.h"
+//#include "BaseTaskQueue.h"
+#include "tp/QueueCreator.h"
 
 namespace tpool
 {
@@ -50,7 +51,7 @@ namespace tpool
 			std::vector<std::jthread>			m_threads;
 			std::mutex							m_logMutex;
 			ThreadPoolSettings					m_settings;
-			std::unique_ptr<BaseTaskQueue*>		m_taskQueue;
+			BaseTaskQueuePtr					m_taskQueue;
 			std::stop_source					m_stopSource;
 			std::atomic_bool					m_startThreads{false};
 			TaskIDGenerator*					m_taskIdGenerator{nullptr};

@@ -1,17 +1,12 @@
 #pragma once
 
-#include <functional>
-#include <atomic>
 #include <iostream>
 #include <sstream>
 #include <chrono>
+#include "TaskIDGenerator.h"
 
 namespace tpool
 {
-	class ThreadPool;
-	class BaseTaskQueue;
-
-	using TaskID = uint32_t;
 	using TimeStamp = std::chrono::system_clock::time_point;
 	using TimePoint = std::chrono::steady_clock::time_point;
 	using SystemClock = std::chrono::system_clock;
@@ -19,13 +14,6 @@ namespace tpool
 	using Microseconds = std::chrono::microseconds;
 	using Milliseconds = std::chrono::milliseconds;
 	using HighResClock = std::chrono::high_resolution_clock;
-
-	class TaskIDKey
-	{
-		friend class ThreadPool;
-	private:
-		TaskIDKey() {};
-	};
 
 	class TaskStateKey
 	{
@@ -35,40 +23,13 @@ namespace tpool
 		TaskStateKey() {};
 	};
 
-	class TaskIDGenerator
-	{
-	public:
-		TaskIDGenerator* instance()
-		{
-			if (!ptr)
-			{
-				ptr = new TaskIDGenerator();
-			}
-			return ptr;
-		}
-
-		TaskID getId()
-		{
-			return m_id.fetch_add(1, std::memory_order_relaxed);
-		}
-
-	private:
-		static TaskIDGenerator* ptr;
-		TaskIDGenerator()
-		{
-			m_id.store(1, std::memory_order_relaxed);
-		}
-
-		std::atomic<TaskID> m_id;
-	};
-
 	enum class TaskState
 	{
 		None,
 		Created,
 		Queued,
 		Running,
-		Waiting,	//TODO:
+		Waiting,	//TODO: time points
 		Finished,
 		Failed,
 		Cancelled
@@ -111,14 +72,21 @@ namespace tpool
 			try
 			{
 				if (m_function)
+				{
 					m_function();
+					setTaskState(TaskState::Finished, {});
+				}
+			}
+			catch (std::exception& e)
+			{
+				setTaskState(TaskState::Failed, {});
+				m_error = e.what();
 			}
 			catch (...)
 			{
 				setTaskState(TaskState::Failed, {});
-				return;
-			}
-			setTaskState(TaskState::Finished, {});
+				m_error = "Undefined error";
+			}			
 		}
 
 		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
@@ -138,6 +106,7 @@ namespace tpool
 		uint8_t					m_priority{};
 		TaskState				m_state{ TaskState::None };
 		std::string				m_description;
+		std::string				m_error;
 		TaskTimeStamps			m_timeStamps;
 	};
 

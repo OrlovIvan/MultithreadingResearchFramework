@@ -1,26 +1,10 @@
 #include "tp/ThreadPool.h"
-#include "../include/tp/SimplePriorityTaskQueue.h"
-#include "../include/tp/GrowingPriorityTaskQueue.h"
 
 namespace tpool
 {
 	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings)
-	{		
-		switch (settings.queueType)
-		{
-		case TaskQueueType::SimplePriorityQueue:
-			m_taskQueue = std::make_unique<BaseTaskQueue*>(new SimplePriorityTaskQueue());
-			break;
-		case TaskQueueType::GrowingPriorityQueue:
-			m_taskQueue = std::make_unique<BaseTaskQueue*>(new GrowingPriorityTaskQueue());
-			break;
-		case TaskQueueType::SPSC:
-			// TODO:
-			break;
-		case TaskQueueType::MPMC:
-			// TODO:
-			break;
-		}
+	{	
+		createQueue(m_taskQueue, settings.queueType);
 
 		for (size_t i = 0;i < settings.threadCount; ++i)
 		{
@@ -85,7 +69,7 @@ namespace tpool
 				{
 					(*m_taskQueue)->setTaskState(taskObj, TaskState::Running); // make this task a new state
 					taskObj.run();
-					(*m_taskQueue)->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue					
+					(*m_taskQueue)->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
 					pushToLog(taskObj);
 				}
 				else
