@@ -5,7 +5,6 @@
 #include <mutex>
 #include <chrono>
 #include "Task.h"
-//#include "BaseTaskQueue.h"
 #include "tp/QueueCreator.h"
 
 namespace tpool
@@ -21,6 +20,7 @@ namespace tpool
 		size_t							threadCount{ std::thread::hardware_concurrency() };
 		TaskQueueType					queueType{ TaskQueueType::SimplePriorityQueue };
 		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
+		ProfilerState					profilerState{ ProfilerState::Deactivated };
 	};
 
 	class ThreadPool
@@ -57,5 +57,6 @@ namespace tpool
 			TaskIDGenerator*					m_taskIdGenerator{nullptr};
 
 			std::ostringstream					m_stream;
+			ProfilerPtr							m_poolProfiler;
 	};
 }

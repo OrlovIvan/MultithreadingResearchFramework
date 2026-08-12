@@ -13,37 +13,43 @@ inline void Task::setTaskState(TaskState state, TaskStateKey key)
 {
 	m_state = state;
 
-	if (GlobalSettings::instance()->isMetricsActivated())
-	{
-		switch (m_state)
-		{
-		case TaskState::Created:
-		{
-			m_timeStamps.createTime = SystemClock::now();
-		}
-		break;
-		case TaskState::Queued:
-		{
-			m_timeStamps.queuedTimePoint = HighResClock::now();
-		}
-		break;
-		case TaskState::Running:
-		{
-			m_timeStamps.startTime = SystemClock::now();
-			m_timeStamps.startTimePoint = HighResClock::now();
-			m_timeStamps.finishTime = m_timeStamps.startTime;
-			m_timeStamps.finishTimePoint = m_timeStamps.startTimePoint;
-		}
-		break;
-		case TaskState::Finished:
-		case TaskState::Failed:
-		{
-			m_timeStamps.finishTime = SystemClock::now();
-			m_timeStamps.finishTimePoint = HighResClock::now();
-		}
-		break;
-		}
-	}
+	if(m_profiler)
+		m_profiler->processTaskTimeStamps(m_taskId, m_state);
+}
+
+std::optional<TimeStamp> Task::getCreationTime() const
+{
+	if (m_profiler)
+		return m_profiler->getCreationTime(m_taskId);
+	return std::nullopt;
+}
+
+std::optional<TimeStamp> Task::getStartTime() const
+{
+	if (m_profiler)
+		return m_profiler->getStartTime(m_taskId);
+	return std::nullopt;
+}
+
+std::optional<TimeStamp> Task::getFinishTime() const
+{
+	if (m_profiler)
+		return m_profiler->getFinishTime(m_taskId);
+	return std::nullopt;
+}
+
+std::optional<Microseconds> Task::getRunDurationTimeUs() const
+{
+	if (m_profiler)
+		return m_profiler->getRunDurationTimeUs(m_taskId);
+	return std::nullopt;
+}
+
+std::optional<Microseconds> Task::getQueuedDurationTimeUs() const
+{
+	if (m_profiler)
+		return m_profiler->getQueuedDurationTimeUs(m_taskId);
+	return std::nullopt;
 }
 
 std::string tpool::getStateName(TaskState state)

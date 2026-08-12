@@ -2,48 +2,18 @@
 
 #include <iostream>
 #include <sstream>
-#include <chrono>
+#include "tp/CommonTaskStructs.h"
 #include "TaskIDGenerator.h"
+#include "Profiler.h"
 
 namespace tpool
 {
-	using TimeStamp = std::chrono::system_clock::time_point;
-	using TimePoint = std::chrono::steady_clock::time_point;
-	using SystemClock = std::chrono::system_clock;
-
-	using Microseconds = std::chrono::microseconds;
-	using Milliseconds = std::chrono::milliseconds;
-	using HighResClock = std::chrono::high_resolution_clock;
-
 	class TaskStateKey
 	{
 		friend class BaseTaskQueue;
 		friend class Task;
 	private:
 		TaskStateKey() {};
-	};
-
-	enum class TaskState
-	{
-		None,
-		Created,
-		Queued,
-		Running,
-		Waiting,	//TODO: time points
-		Finished,
-		Failed,
-		Cancelled
-	};
-
-	struct TaskTimeStamps
-	{
-		TimeStamp	createTime;
-		TimeStamp	startTime;
-		TimeStamp	finishTime;
-
-		TimePoint	queuedTimePoint;
-		TimePoint	startTimePoint;
-		TimePoint	finishTimePoint;
 	};
 
 	class Task
@@ -91,12 +61,13 @@ namespace tpool
 
 		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
 		void setTaskState(TaskState state, TaskStateKey key);
+		void setProfilerPtr(ProfilerPtr ptr, ProfilerKey key) { m_profiler = ptr; }
 
-		TimeStamp getCreationTime() const {	return m_timeStamps.createTime;	}
-		TimeStamp getStartTime() const { return m_timeStamps.startTime; }
-		TimeStamp getFinishTime() const { return m_timeStamps.finishTime; }
-		Microseconds getRunDurationTimeUs() const { return std::chrono::duration_cast<Microseconds>(m_timeStamps.finishTimePoint - m_timeStamps.startTimePoint); }
-		Microseconds getQueuedDurationTimeUs() const { return std::chrono::duration_cast<Microseconds>(m_timeStamps.startTimePoint - m_timeStamps.queuedTimePoint); }
+		std::optional<TimeStamp> getCreationTime() const;
+		std::optional<TimeStamp> getStartTime() const;
+		std::optional<TimeStamp> getFinishTime() const;
+		std::optional<Microseconds> getRunDurationTimeUs() const;
+		std::optional<Microseconds> getQueuedDurationTimeUs() const;
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
@@ -108,6 +79,7 @@ namespace tpool
 		std::string				m_description;
 		std::string				m_error;
 		TaskTimeStamps			m_timeStamps;
+		ProfilerPtr				m_profiler;
 	};
 
 	std::string getStateName(TaskState state);

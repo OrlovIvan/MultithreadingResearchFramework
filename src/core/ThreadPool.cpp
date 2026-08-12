@@ -1,4 +1,5 @@
 #include "tp/ThreadPool.h"
+#include "tp/Profiler.h"
 
 namespace tpool
 {
@@ -13,6 +14,9 @@ namespace tpool
 
 		if (settings.startCondition == ThreadPoolCreationState::Running)
 			startThreads();
+
+		if (settings.profilerState == ProfilerState::Activated)
+			m_poolProfiler = std::make_shared<Profiler>(Profiler());
 	}
 
 	ThreadPool::~ThreadPool()
@@ -24,6 +28,8 @@ namespace tpool
 	{
 		TaskID taskId{ m_taskIdGenerator->instance()->getId() };
 		task.setTaskId(taskId, {});
+		if(m_poolProfiler)
+			task.setProfilerPtr(m_poolProfiler, {});
 		if((*m_taskQueue)->push(std::move(Task(task))))
 			return taskId;
 		return 0;
@@ -50,6 +56,10 @@ namespace tpool
 			}
 		}
 		m_threads.clear();
+		if (m_poolProfiler == nullptr)
+		{
+			m_stream << "Profiler deactivated. No task timings data collected \n";
+		}
 		pushToLog("Main thread is shut down at: ", std::chrono::system_clock::now());
 	}
 
@@ -113,12 +123,38 @@ namespace tpool
 	void ThreadPool::pushToLog(const Task& task)
 	{
 		std::lock_guard<std::mutex> lock(m_logMutex);
-		m_stream << "Task: " << task.getTaskId();
-		m_stream << ".\t Created: " << task.getCreationTime();
-		m_stream << ".\t Started: " << task.getStartTime();
-		m_stream << ".\t Finished: " << task.getFinishTime();
-		m_stream << ".\t Queued for: " << task.getRunDurationTimeUs();
-		m_stream << ".\t Ran for: " << task.getQueuedDurationTimeUs();
+		if (m_poolProfiler == nullptr)
+		{
+			return;
+		}
+		else
+		{
+			m_stream << "Task: " << task.getTaskId();
+			if (auto creTime = task.getCreationTime(); creTime.has_value())
+				m_stream << ".\t Created: " << creTime.value();
+			else
+				m_stream << ".\t No CreationTime ";
+
+			if (auto startTime = task.getStartTime(); startTime.has_value())
+				m_stream << ".\t Started: " << startTime.value();
+			else
+				m_stream << ".\t No StartTime ";
+
+			if (auto finishTime = task.getFinishTime(); finishTime.has_value())
+				m_stream << ".\t Finished: " << finishTime.value();
+			else
+				m_stream << ".\t No FinishTime ";
+
+			if (auto queuedTime = task.getQueuedDurationTimeUs(); queuedTime.has_value())
+				m_stream << ".\t Queued for: " << queuedTime.value();
+			else
+				m_stream << ".\t No QueuedTime ";
+
+			if (auto runTime = task.getRunDurationTimeUs(); runTime.has_value())
+				m_stream << ".\t Ran for: " << runTime.value();
+			else
+				m_stream << ".\t No RunTime ";
+		}
 
 		m_stream << std::endl;
 	}

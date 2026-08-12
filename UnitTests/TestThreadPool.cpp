@@ -62,7 +62,7 @@ TEST(TestThreadPool, TestThreadPoolTaskPush)
 
 TEST(TestThreadPool, TestThreadPoolTaskRun)
 {
-	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended, .profilerState = ProfilerState::Activated });
 	uint64_t val1{};
 	uint64_t val2{};
 	uint64_t val3{};

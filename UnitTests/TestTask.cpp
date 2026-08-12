@@ -7,7 +7,7 @@ using namespace tpool;
 TEST(TestTask, GlobalSettingsInit)
 {
 #ifdef _DEBUG
-	GlobalSettings::instance(true);
+	GlobalSettings::instance();
 #endif
 }
 

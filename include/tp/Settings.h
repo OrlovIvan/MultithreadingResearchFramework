@@ -7,28 +7,18 @@ namespace tpool
 	class GlobalSettings
 	{
 	public:
-		static GlobalSettings* instance(bool isMetricsActivated = false)
+		static GlobalSettings* instance()
 		{
 			if (ptr == nullptr)
 			{
-				ptr = new GlobalSettings(isMetricsActivated);
+				ptr = new GlobalSettings();
 			}
 			return ptr;
 		}
 
-		bool isMetricsActivated() const
-		{
-			bool metrics = m_metricsActivated.load(std::memory_order_relaxed);
-			return metrics;
-		}
 	private:
-		GlobalSettings() = delete;
-		GlobalSettings(bool isMetricksActivated = false)
-		{
-			m_metricsActivated.store(isMetricksActivated, std::memory_order_relaxed);
-		}
+		GlobalSettings() = default;
 
-		std::atomic_bool m_metricsActivated{};
 		static GlobalSettings* ptr;
 	};
 
