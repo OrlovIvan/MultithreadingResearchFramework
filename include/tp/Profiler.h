@@ -81,5 +81,6 @@ namespace profiler
 		std::atomic<ProfilerState>	m_state;
 	};
 
-	//using ProfilerPtr = Profiler*;
+	std::string getProfilingMetricName(ProfilingMetric metricType);
+	std::string getCPUName();
 }

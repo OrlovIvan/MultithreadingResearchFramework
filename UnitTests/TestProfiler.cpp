@@ -6,6 +6,15 @@
 using namespace tpool;
 using namespace profiler;
 
+TEST(TestProfiler, MemCPUInfo)
+{
+	auto info = getCPUName();
+	EXPECT_FALSE(info.empty());
+	std::cout << "-----------------------" << std::endl;
+	std::cout << info << std::endl;
+	std::cout << "-----------------------" << std::endl;
+}
+
 TEST(TestProfiler, TestMetrics)
 {
 	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended, .profilerState = ProfilerState::Activated });

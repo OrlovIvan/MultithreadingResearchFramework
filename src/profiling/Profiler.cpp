@@ -1,6 +1,8 @@
 #include "tp/Profiler.h"
 #include "tp/Settings.h"
 #include <algorithm>
+#include <iostream>
+#include <windows.h>
 
 using namespace tpool;
 using namespace profiler;
@@ -161,4 +163,56 @@ std::optional<Microseconds> Profiler::getMetric(std::vector<Microseconds>& runTi
 	}
 
 	return runTimes[metricIndex];
+}
+
+std::string profiler::getProfilingMetricName(ProfilingMetric metricType)
+{
+	switch (metricType)
+	{
+	case ProfilingMetric::p50:
+		return "p50";
+	case ProfilingMetric::p75:
+		return "p75";
+	case ProfilingMetric::p90:
+		return "p90";
+	case ProfilingMetric::p95:
+		return "p95";
+	case ProfilingMetric::p99:
+		return "p99";		
+	}
+	return "Unknown metric name";
+}
+
+std::string profiler::getCPUName()
+{
+	int CPUInfo[4] = {-1};
+	unsigned   nExIds, i = 0;
+	char CPUBrandString[0x40];
+	// Get the information associated with each extended ID.
+	__cpuid(CPUInfo, 0x80000000);
+	nExIds = CPUInfo[0];
+	for (i = 0x80000000; i <= nExIds; ++i)
+	{
+		__cpuid(CPUInfo, i);
+		// Interpret CPU brand string
+		if (i == 0x80000002)
+			memcpy(CPUBrandString, CPUInfo, sizeof(CPUInfo));
+		else if (i == 0x80000003)
+			memcpy(CPUBrandString + 16, CPUInfo, sizeof(CPUInfo));
+		else if (i == 0x80000004)
+			memcpy(CPUBrandString + 32, CPUInfo, sizeof(CPUInfo));
+	}
+	//string includes manufacturer, model and clockspeed
+
+	std::ostringstream os;
+	os << "CPU Type: " << CPUBrandString << std::endl;
+	SYSTEM_INFO sysInfo;
+	GetSystemInfo(&sysInfo);
+	os << "Number of Cores: " << sysInfo.dwNumberOfProcessors << std::endl;
+
+	MEMORYSTATUSEX statex;
+	statex.dwLength = sizeof(statex);
+	GlobalMemoryStatusEx(&statex);
+	os << "Total System Memory: " << (statex.ullTotalPhys / 1024) / 1024 << "MB";
+	return os.str();
 }
