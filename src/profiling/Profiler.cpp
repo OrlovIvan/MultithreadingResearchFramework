@@ -13,32 +13,37 @@ void Profiler::processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState task
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	switch (taskState)
 	{
-	case TaskState::Created:
-	{
-		m_timeStampsMap[taskId].createTime = SystemClock::now(); 
+		case TaskState::Created:
+		{
+			// Creation time saves saveTaskCreatedTime method
+		}
+		break;
+		case TaskState::Queued:
+		{
+			m_timeStampsMap[taskId].queuedTimePoint = HighResClock::now();
+		}
+		break;
+		case TaskState::Running:
+		{
+			m_timeStampsMap[taskId].startTime = SystemClock::now();
+			m_timeStampsMap[taskId].startTimePoint = HighResClock::now();
+			m_timeStampsMap[taskId].finishTime = m_timeStampsMap[taskId].startTime;
+			m_timeStampsMap[taskId].finishTimePoint = m_timeStampsMap[taskId].startTimePoint;
+		}
+		break;
+		case TaskState::Finished:
+		case TaskState::Failed:
+		{
+			m_timeStampsMap[taskId].finishTime = SystemClock::now();
+			m_timeStampsMap[taskId].finishTimePoint = HighResClock::now();
+		}
+		break;
 	}
-	break;
-	case TaskState::Queued:
-	{
-		m_timeStampsMap[taskId].queuedTimePoint = HighResClock::now();
-	}
-	break;
-	case TaskState::Running:
-	{
-		m_timeStampsMap[taskId].startTime = SystemClock::now();
-		m_timeStampsMap[taskId].startTimePoint = HighResClock::now();
-		m_timeStampsMap[taskId].finishTime = m_timeStampsMap[taskId].startTime;
-		m_timeStampsMap[taskId].finishTimePoint = m_timeStampsMap[taskId].startTimePoint;
-	}
-	break;
-	case TaskState::Finished:
-	case TaskState::Failed:
-	{
-		m_timeStampsMap[taskId].finishTime = SystemClock::now();
-		m_timeStampsMap[taskId].finishTimePoint = HighResClock::now();
-	}
-	break;
-	}
+}
+
+void Profiler::saveTaskCreatedTime(tpool::TaskID taskId, TimeStamp creationTime)
+{
+	m_timeStampsMap[taskId].createTime = creationTime;
 }
 
 std::optional<TimeStamp> Profiler::getCreationTime(tpool::TaskID taskId)

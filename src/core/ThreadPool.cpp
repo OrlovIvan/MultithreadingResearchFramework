@@ -17,9 +17,6 @@ namespace tpool
 
 		if (settings.startCondition == ThreadPoolCreationState::Running)
 			startThreads();
-
-		/*if (settings.profilerState == ProfilerState::Activated)
-			m_poolProfiler = std::make_shared<Profiler>(Profiler(ProfilerKey()));*/
 	}
 
 	ThreadPool::~ThreadPool()

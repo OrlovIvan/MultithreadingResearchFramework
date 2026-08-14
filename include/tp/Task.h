@@ -72,7 +72,7 @@ namespace tpool
 		TaskState					m_state{ TaskState::None };
 		std::string					m_description;
 		std::string					m_error;
-		profiler::TaskTimeStamps	m_timeStamps;
+		profiler::TimeStamp			m_createdTime;
 		profiler::Profiler*			m_profiler{nullptr};
 	};
 

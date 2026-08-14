@@ -65,7 +65,6 @@ namespace tpool
 			TaskIDGenerator*					m_taskIdGenerator{nullptr};
 
 			std::ostringstream					m_stream;
-			//ProfilerPtr							m_poolProfiler;
 			profiler::Profiler					m_poolProfiler;
 	};
 }

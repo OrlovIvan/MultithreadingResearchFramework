@@ -57,6 +57,7 @@ namespace profiler
 		Profiler(ProfilerState state, ProfilerKey key) : m_state(state) {}
 
 		void processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState);
+		void saveTaskCreatedTime(tpool::TaskID taskId, TimeStamp creationTime);
 
 		std::optional<TimeStamp> getCreationTime(tpool::TaskID taskId);
 		std::optional<TimeStamp> getStartTime(tpool::TaskID taskId);
