@@ -61,25 +61,19 @@ namespace tpool
 
 		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
 		void setTaskState(TaskState state, TaskStateKey key);
-		void setProfilerPtr(ProfilerPtr ptr, ProfilerKey key) { m_profiler = ptr; }
-
-		std::optional<TimeStamp> getCreationTime() const;
-		std::optional<TimeStamp> getStartTime() const;
-		std::optional<TimeStamp> getFinishTime() const;
-		std::optional<Microseconds> getRunDurationTimeUs() const;
-		std::optional<Microseconds> getQueuedDurationTimeUs() const;
+		void setProfilerPtr(profiler::Profiler* ptr, profiler::ProfilerKey key) { m_profiler = ptr; }
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
 
-		std::function<void()>	m_function;
-		TaskID					m_taskId{};
-		uint8_t					m_priority{};
-		TaskState				m_state{ TaskState::None };
-		std::string				m_description;
-		std::string				m_error;
-		TaskTimeStamps			m_timeStamps;
-		ProfilerPtr				m_profiler;
+		std::function<void()>		m_function;
+		TaskID						m_taskId{};
+		uint8_t						m_priority{};
+		TaskState					m_state{ TaskState::None };
+		std::string					m_description;
+		std::string					m_error;
+		profiler::TaskTimeStamps	m_timeStamps;
+		profiler::Profiler*			m_profiler{nullptr};
 	};
 
 	std::string getStateName(TaskState state);

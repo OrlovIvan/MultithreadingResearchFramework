@@ -38,7 +38,7 @@ namespace tpool
 		{
 			std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			task.setTaskState(state, {});
-			m_taskState[task.getTaskId()] = task.getState();
+			m_taskState[task.getTaskId()] = state;
 		}
 
 		void saveTaskStateToMap(TaskID taskId, TaskState state)

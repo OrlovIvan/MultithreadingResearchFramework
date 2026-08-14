@@ -1,10 +1,16 @@
 #include "tp/Profiler.h"
 #include "tp/Settings.h"
+#include <algorithm>
 
 using namespace tpool;
+using namespace profiler;
 
-void Profiler::processTaskTimeStamps(TaskID taskId, TaskState taskState)
-{
+void Profiler::processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState)
+{	
+	if (m_state.load(std::memory_order_relaxed) == ProfilerState::Deactivated)
+		return;
+
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	switch (taskState)
 	{
 	case TaskState::Created:
@@ -35,42 +41,119 @@ void Profiler::processTaskTimeStamps(TaskID taskId, TaskState taskState)
 	}
 }
 
-std::optional<TimeStamp> Profiler::getCreationTime(TaskID taskId) const
+std::optional<TimeStamp> Profiler::getCreationTime(tpool::TaskID taskId)
 {
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
-	if(iter != m_timeStampsMap.end())
+	if (iter != m_timeStampsMap.end())
 		return iter->second.createTime;
-	return std::nullopt;
+	return std::nullopt;	
 }
 
-std::optional<TimeStamp> Profiler::getStartTime(TaskID taskId) const
+std::optional<TimeStamp> Profiler::getStartTime(tpool::TaskID taskId)
 {
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
 		return iter->second.startTime;
 	return std::nullopt;
 }
 
-std::optional<TimeStamp> Profiler::getFinishTime(TaskID taskId) const
+std::optional<TimeStamp> Profiler::getFinishTime(tpool::TaskID taskId)
 {
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
 		return iter->second.finishTime;
 	return std::nullopt;
 }
 
-std::optional<Microseconds> Profiler::getRunDurationTimeUs(TaskID taskId) const
+std::optional<Microseconds> Profiler::getRunDurationTimeUs(tpool::TaskID taskId)
 {
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
-		return std::chrono::duration_cast<Microseconds>(iter->second.finishTimePoint - iter->second.startTimePoint);
+		return getDurationTimeUs(iter->second.startTimePoint, iter->second.finishTimePoint);
 	return std::nullopt;
 }
 
-std::optional<Microseconds> Profiler::getQueuedDurationTimeUs(TaskID taskId) const
+std::optional<Microseconds> Profiler::getQueuedDurationTimeUs(tpool::TaskID taskId)
 {
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
-		return std::chrono::duration_cast<Microseconds>(iter->second.startTimePoint - iter->second.queuedTimePoint);
+		return getDurationTimeUs(iter->second.queuedTimePoint, iter->second.startTimePoint);
 	return std::nullopt;
+}
+
+Microseconds Profiler::getDurationTimeUs(TimePoint beginTime, TimePoint endTime)
+{
+	return std::chrono::duration_cast<Microseconds>(endTime - beginTime);
+}
+
+std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
+{
+	if (m_state.load(std::memory_order_relaxed) == ProfilerState::Deactivated
+		|| m_timeStampsMap.empty())
+	{
+		return std::nullopt;
+	}
+
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
+	std::vector<Microseconds> runTimes;
+	runTimes.resize(m_timeStampsMap.size());
+	uint16_t index{ 0 };
+	for (auto [_, taskTimes] : m_timeStampsMap)
+	{
+		runTimes[index++] = getDurationTimeUs(taskTimes.startTimePoint, taskTimes.finishTimePoint);
+	}
+	
+	return getMetric(runTimes, metricType);
+}
+
+std::optional<Microseconds> Profiler::getQueuedMetric(ProfilingMetric metricType)
+{
+	if (m_state.load(std::memory_order_relaxed) == ProfilerState::Deactivated
+		|| m_timeStampsMap.empty())
+	{
+		return std::nullopt;
+	}
+
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
+	std::vector<Microseconds> runTimes;
+	runTimes.resize(m_timeStampsMap.size());
+	uint16_t index{ 0 };
+	for (auto [_, taskTimes] : m_timeStampsMap)
+	{
+		runTimes[index++] = getDurationTimeUs(taskTimes.queuedTimePoint, taskTimes.startTimePoint);
+	}
+
+	return getMetric(runTimes, metricType);
+}
+
+std::optional<Microseconds> Profiler::getMetric(std::vector<Microseconds>& runTimes, ProfilingMetric metricType)
+{
+	std::sort(runTimes.begin(), runTimes.end());
+
+	uint16_t metricIndex{ 0 };
+	switch (metricType)
+	{
+	case ProfilingMetric::p50:
+		metricIndex = runTimes.size() * 0.5;
+		break;
+	case ProfilingMetric::p75:
+		metricIndex = runTimes.size() * 0.75;
+		break;
+	case ProfilingMetric::p90:
+		metricIndex = runTimes.size() * 0.9;
+		break;
+	case ProfilingMetric::p95:
+		metricIndex = runTimes.size() * 0.95;
+		break;
+	case ProfilingMetric::p99:
+		metricIndex = runTimes.size() * 0.99;
+		break;
+	}
+
+	return runTimes[metricIndex];
 }

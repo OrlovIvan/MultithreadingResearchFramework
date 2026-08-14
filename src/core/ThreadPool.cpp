@@ -1,9 +1,12 @@
 #include "tp/ThreadPool.h"
 #include "tp/Profiler.h"
 
+using namespace tpool;
+using namespace profiler;
+
 namespace tpool
 {
-	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings)
+	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings), m_poolProfiler(settings.profilerState, {})
 	{	
 		createQueue(m_taskQueue, settings.queueType);
 
@@ -15,8 +18,8 @@ namespace tpool
 		if (settings.startCondition == ThreadPoolCreationState::Running)
 			startThreads();
 
-		if (settings.profilerState == ProfilerState::Activated)
-			m_poolProfiler = std::make_shared<Profiler>(Profiler());
+		/*if (settings.profilerState == ProfilerState::Activated)
+			m_poolProfiler = std::make_shared<Profiler>(Profiler(ProfilerKey()));*/
 	}
 
 	ThreadPool::~ThreadPool()
@@ -28,8 +31,8 @@ namespace tpool
 	{
 		TaskID taskId{ m_taskIdGenerator->instance()->getId() };
 		task.setTaskId(taskId, {});
-		if(m_poolProfiler)
-			task.setProfilerPtr(m_poolProfiler, {});
+		if (m_poolProfiler.getState() == ProfilerState::Activated)
+			task.setProfilerPtr(&m_poolProfiler, {});
 		if((*m_taskQueue)->push(std::move(Task(task))))
 			return taskId;
 		return 0;
@@ -56,7 +59,8 @@ namespace tpool
 			}
 		}
 		m_threads.clear();
-		if (m_poolProfiler == nullptr)
+		
+		if(m_poolProfiler.getState() == ProfilerState::Deactivated)
 		{
 			m_stream << "Profiler deactivated. No task timings data collected \n";
 		}
@@ -123,40 +127,93 @@ namespace tpool
 	void ThreadPool::pushToLog(const Task& task)
 	{
 		std::lock_guard<std::mutex> lock(m_logMutex);
-		if (m_poolProfiler == nullptr)
+		
+		if (m_poolProfiler.getState() == ProfilerState::Deactivated)
 		{
 			return;
 		}
 		else
 		{
-			m_stream << "Task: " << task.getTaskId();
-			if (auto creTime = task.getCreationTime(); creTime.has_value())
+			TaskID id = task.getTaskId();
+			m_stream << "Task: " << id;
+			if (auto creTime = m_poolProfiler.getCreationTime(id); creTime.has_value())
 				m_stream << ".\t Created: " << creTime.value();
 			else
 				m_stream << ".\t No CreationTime ";
 
-			if (auto startTime = task.getStartTime(); startTime.has_value())
+			if (auto startTime = m_poolProfiler.getStartTime(id); startTime.has_value())
 				m_stream << ".\t Started: " << startTime.value();
 			else
 				m_stream << ".\t No StartTime ";
 
-			if (auto finishTime = task.getFinishTime(); finishTime.has_value())
+			if (auto finishTime = m_poolProfiler.getFinishTime(id); finishTime.has_value())
 				m_stream << ".\t Finished: " << finishTime.value();
 			else
 				m_stream << ".\t No FinishTime ";
 
-			if (auto queuedTime = task.getQueuedDurationTimeUs(); queuedTime.has_value())
+			if (auto queuedTime = m_poolProfiler.getQueuedDurationTimeUs(id); queuedTime.has_value())
 				m_stream << ".\t Queued for: " << queuedTime.value();
 			else
 				m_stream << ".\t No QueuedTime ";
 
-			if (auto runTime = task.getRunDurationTimeUs(); runTime.has_value())
+			if (auto runTime = m_poolProfiler.getRunDurationTimeUs(id); runTime.has_value())
 				m_stream << ".\t Ran for: " << runTime.value();
 			else
 				m_stream << ".\t No RunTime ";
 		}
 
 		m_stream << std::endl;
+	}
+
+	std::string ThreadPool::getLog()
+	{
+		std::lock_guard<std::mutex> lock(m_logMutex);
+		return m_stream.str();
+	}
+
+	std::optional<TimeStamp> ThreadPool::getCreationTime(TaskID id)
+	{
+		if (m_poolProfiler.getState() == ProfilerState::Activated)
+			return m_poolProfiler.getCreationTime(id);
+		return std::nullopt;
+	}
+
+	std::optional<TimeStamp> ThreadPool::getStartTime(TaskID id)
+	{
+		if (m_poolProfiler.getState() == ProfilerState::Activated)
+			return m_poolProfiler.getStartTime(id);
+		return std::nullopt;
+	}
+
+	std::optional<TimeStamp> ThreadPool::getFinishTime(TaskID id)
+	{
+		if (m_poolProfiler.getState() == ProfilerState::Activated)
+			return m_poolProfiler.getFinishTime(id);
+		return std::nullopt;
+	}
+
+	std::optional<Microseconds> ThreadPool::getRunDurationTimeUs(TaskID id)
+	{
+		if (m_poolProfiler.getState() == ProfilerState::Activated)
+			return m_poolProfiler.getRunDurationTimeUs(id);
+		return std::nullopt;
+	}
+
+	std::optional<Microseconds> ThreadPool::getQueuedDurationTimeUs(TaskID id)
+	{
+		if (m_poolProfiler.getState() == ProfilerState::Activated) //TODO: maybe move check to Profiler
+			return m_poolProfiler.getQueuedDurationTimeUs(id);
+		return std::nullopt;
+	}
+
+	std::optional<Microseconds> ThreadPool::getRunMetric(ProfilingMetric metricType)
+	{
+		return m_poolProfiler.getRunMetric(metricType);
+	}
+
+	std::optional<Microseconds> ThreadPool::getQueuedMetric(ProfilingMetric metricType)
+	{
+		return m_poolProfiler.getQueuedMetric(metricType);
 	}
 
 }// namespace tpool

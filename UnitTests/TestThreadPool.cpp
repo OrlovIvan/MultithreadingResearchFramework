@@ -5,6 +5,7 @@
 #include <numeric>
 
 using namespace tpool;
+using namespace profiler;
 
 TEST(TestThreadPool, TestThreadPoolCreation)
 {
@@ -120,7 +121,7 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 {
 	auto funcObj = [&]()
 		{
-			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			std::this_thread::sleep_for(Milliseconds(100));
 			return;
 		};
 	Task task1(funcObj);
@@ -142,7 +143,7 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2Id)), tpool::getStateName(TaskState::Queued));
 
 	pool.startThreads();
-	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	std::this_thread::sleep_for(Milliseconds(50));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Running));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2Id)), tpool::getStateName(TaskState::Running));
 }
@@ -151,12 +152,12 @@ TEST(TestThreadPool, TestTaskFinishedAndFailed)
 {
 	auto funcObjThrow = [&]()
 		{
-			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			std::this_thread::sleep_for(Milliseconds(100));
 			throw std::exception("Function failed");
 		};
 	auto funcObjSuccess = [&]()
 		{
-			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			std::this_thread::sleep_for(Milliseconds(100));
 			return;
 		};
 
@@ -172,7 +173,7 @@ TEST(TestThreadPool, TestTaskFinishedAndFailed)
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Queued));
 
 	pool.startThreads();
-	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	std::this_thread::sleep_for(Milliseconds(50));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Running));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Running));
 	pool.shutdown();
@@ -184,11 +185,11 @@ TEST(TestThreadPool, TestCancelTask)
 {
 	auto funcObj = [&]()
 		{
-			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			std::this_thread::sleep_for(Milliseconds(100));
 		};
 	auto funcObj2 = [&]()
 		{
-			std::this_thread::sleep_for(tpool::Milliseconds(100));
+			std::this_thread::sleep_for(Milliseconds(100));
 			return;
 		};
 
@@ -205,7 +206,7 @@ TEST(TestThreadPool, TestCancelTask)
 
 	pool.cancelTask(task2.getTaskId());
 	pool.startThreads();
-	std::this_thread::sleep_for(tpool::Milliseconds(50));
+	std::this_thread::sleep_for(Milliseconds(50));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Running));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Cancelled));
 	

@@ -20,7 +20,7 @@ namespace tpool
 		size_t							threadCount{ std::thread::hardware_concurrency() };
 		TaskQueueType					queueType{ TaskQueueType::SimplePriorityQueue };
 		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
-		ProfilerState					profilerState{ ProfilerState::Deactivated };
+		profiler::ProfilerState			profilerState{ profiler::ProfilerState::Deactivated };
 	};
 
 	class ThreadPool
@@ -40,12 +40,20 @@ namespace tpool
 
 			TaskState getTaskState(TaskID id);
 			bool cancelTask(TaskID id);
-			std::string getLog() const { return m_stream.str(); }
+			std::string getLog();
+
+			std::optional<profiler::TimeStamp> getCreationTime(TaskID id);
+			std::optional<profiler::TimeStamp> getStartTime(TaskID id);
+			std::optional<profiler::TimeStamp> getFinishTime(TaskID id);
+			std::optional<profiler::Microseconds> getRunDurationTimeUs(TaskID id);
+			std::optional<profiler::Microseconds> getQueuedDurationTimeUs(TaskID id);
+			std::optional<profiler::Microseconds> getRunMetric(profiler::ProfilingMetric metricType);
+			std::optional<profiler::Microseconds> getQueuedMetric(profiler::ProfilingMetric metricType);
 
 		private:
 			void workThreadLoop(std::stop_token stopToken);
 			void pushToLog(const std::string& str);
-			void pushToLog(const std::string& str, TimeStamp time);
+			void pushToLog(const std::string& str, profiler::TimeStamp time);
 			void pushToLog(const Task& task);
 
 			std::vector<std::jthread>			m_threads;
@@ -57,6 +65,7 @@ namespace tpool
 			TaskIDGenerator*					m_taskIdGenerator{nullptr};
 
 			std::ostringstream					m_stream;
-			ProfilerPtr							m_poolProfiler;
+			//ProfilerPtr							m_poolProfiler;
+			profiler::Profiler					m_poolProfiler;
 	};
 }
