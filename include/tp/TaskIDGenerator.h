@@ -17,6 +17,12 @@ namespace tpool
 	class TaskIDGenerator
 	{
 	public:
+		~TaskIDGenerator()
+		{
+			delete ptr;
+			ptr = nullptr;
+		}
+
 		static TaskIDGenerator* instance()
 		{
 			if (!ptr)

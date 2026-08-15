@@ -7,10 +7,10 @@ void tpool::createQueue(BaseTaskQueuePtr& ptr, TaskQueueType queueType)
 	switch (queueType)
 	{
 	case TaskQueueType::SimplePriorityQueue:
-		ptr = std::make_unique<BaseTaskQueue*>(new SimplePriorityTaskQueue());
+		ptr = std::make_unique<SimplePriorityTaskQueue>();
 		break;
 	case TaskQueueType::GrowingPriorityQueue:
-		ptr = std::make_unique<BaseTaskQueue*>(new GrowingPriorityTaskQueue());
+		ptr = std::make_unique<GrowingPriorityTaskQueue>();
 		break;
 	case TaskQueueType::SPSC:
 		// TODO:

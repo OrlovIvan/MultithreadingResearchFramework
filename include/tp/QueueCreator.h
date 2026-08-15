@@ -4,7 +4,7 @@
 
 namespace tpool
 {
-	using BaseTaskQueuePtr = std::unique_ptr<BaseTaskQueue*>;
+	using BaseTaskQueuePtr = std::unique_ptr<BaseTaskQueue>;
 
 	void createQueue(BaseTaskQueuePtr& ptr, TaskQueueType queueType);
 }

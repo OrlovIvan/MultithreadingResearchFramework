@@ -31,10 +31,13 @@ namespace tpool
 	{
 		TaskID taskId{ m_taskIdGenerator->instance()->getId() };
 		task.setTaskId(taskId, {});
+
 		if (m_poolProfiler.getState() == ProfilerState::Activated)
 			task.setProfilerPtr(&m_poolProfiler, {});
-		if((*m_taskQueue)->push(std::move(Task(task))))
+
+		if (m_taskQueue->push(std::move(Task(task))))
 			return taskId;
+
 		return 0;
 	}
 
@@ -106,19 +109,19 @@ namespace tpool
 
 		while (!stopToken.stop_requested())
 		{
-			if (auto task = (*m_taskQueue)->pop(); task.has_value())
+			if (auto task = m_taskQueue->pop(); task.has_value())
 			{
 				Task& taskObj = task.value();
-				if ((*m_taskQueue)->getTaskState(taskObj.getTaskId()) != TaskState::Cancelled)
+				if (m_taskQueue->getTaskState(taskObj.getTaskId()) != TaskState::Cancelled)
 				{
-					(*m_taskQueue)->setTaskState(taskObj, TaskState::Running); // make this task a new state
+					m_taskQueue->setTaskState(taskObj, TaskState::Running); // make this task a new state
 					taskObj.run();
-					(*m_taskQueue)->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
+					m_taskQueue->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
 					pushToLog(taskObj);
 				}
 				else
 				{
-					(*m_taskQueue)->setTaskState(taskObj, TaskState::Cancelled); // if this task was cancelled, set task state to Cancelled
+					m_taskQueue->setTaskState(taskObj, TaskState::Cancelled); // if this task was cancelled, set task state to Cancelled
 				}
 			}
 			std::this_thread::sleep_for(Microseconds(1000));
@@ -128,18 +131,18 @@ namespace tpool
 	const TaskQueueType ThreadPool::getQueueType() const
 	{
 		if (m_taskQueue != nullptr)
-			return (*m_taskQueue)->getQueueType();
+			return m_taskQueue->getQueueType();
 		return TaskQueueType::Error;
 	}
 
 	TaskState ThreadPool::getTaskState(TaskID id)
 	{
-		return (*m_taskQueue)->getTaskState(id);
+		return m_taskQueue->getTaskState(id);
 	}
 
 	bool ThreadPool::cancelTask(TaskID id)
 	{
-		return (*m_taskQueue)->erase(id);
+		return m_taskQueue->erase(id);
 	}
 
 	void ThreadPool::pushToLog(const std::string& str)
