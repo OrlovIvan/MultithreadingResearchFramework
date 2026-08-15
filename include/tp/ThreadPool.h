@@ -15,12 +15,19 @@ namespace tpool
 		Running
 	};
 
+	enum class ThreadsAffinity
+	{
+		NoAffinity,
+		Affinity
+	};
+
 	struct ThreadPoolSettings
 	{
 		size_t							threadCount{ std::thread::hardware_concurrency() };
 		TaskQueueType					queueType{ TaskQueueType::SimplePriorityQueue };
 		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
 		profiler::ProfilerState			profilerState{ profiler::ProfilerState::Deactivated };
+		ThreadsAffinity					affinity{ ThreadsAffinity::NoAffinity };
 	};
 
 	class ThreadPool
@@ -51,6 +58,7 @@ namespace tpool
 			std::optional<profiler::Microseconds> getQueuedMetric(profiler::ProfilingMetric metricType);
 
 		private:
+			bool setThreadsAffinity();
 			void workThreadLoop(std::stop_token stopToken);
 			void pushToLog(const std::string& str);
 			void pushToLog(const std::string& str, profiler::TimeStamp time);

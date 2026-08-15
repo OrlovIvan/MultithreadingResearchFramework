@@ -82,5 +82,5 @@ namespace profiler
 	};
 
 	std::string getProfilingMetricName(ProfilingMetric metricType);
-	std::string getCPUName();
+	std::string getCPUAndMemoryInfo();
 }

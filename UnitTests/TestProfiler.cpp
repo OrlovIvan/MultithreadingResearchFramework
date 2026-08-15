@@ -8,11 +8,18 @@ using namespace profiler;
 
 TEST(TestProfiler, MemCPUInfo)
 {
-	auto info = getCPUName();
+	auto info = getCPUAndMemoryInfo();
 	EXPECT_FALSE(info.empty());
-	std::cout << "-----------------------" << std::endl;
 	std::cout << info << std::endl;
-	std::cout << "-----------------------" << std::endl;
+}
+
+TEST(TestProfiler, TestMetricsNames)
+{
+	EXPECT_EQ(profiler::getProfilingMetricName(ProfilingMetric::p50), "p50");
+	EXPECT_EQ(profiler::getProfilingMetricName(ProfilingMetric::p75), "p75");
+	EXPECT_EQ(profiler::getProfilingMetricName(ProfilingMetric::p90), "p90");
+	EXPECT_EQ(profiler::getProfilingMetricName(ProfilingMetric::p95), "p95");
+	EXPECT_EQ(profiler::getProfilingMetricName(ProfilingMetric::p99), "p99");
 }
 
 TEST(TestProfiler, TestMetrics)

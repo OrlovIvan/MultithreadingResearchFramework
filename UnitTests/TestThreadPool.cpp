@@ -214,3 +214,48 @@ TEST(TestThreadPool, TestCancelTask)
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Finished));
 	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Cancelled));
 }
+
+void proc(void)
+{
+	using namespace std::chrono_literals;
+	std::this_thread::sleep_for(1s);
+}
+
+TEST(TestThreadPool, CPUThreadAffinity)
+{
+	Task task1(proc);
+	Task task2(proc);
+	Task task3(proc);
+	Task task4(proc);
+	Task task5(proc);
+	Task task6(proc);
+	Task task7(proc);
+	Task task8(proc);
+
+	{
+		SCOPED_TRACE("Creating ThreadPool with threads affinity");
+		ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
+
+		using namespace std::chrono_literals;
+		pool.submit(task1);
+		pool.submit(task2);
+		pool.submit(task3);
+		pool.submit(task4);
+		pool.submit(task5);
+		pool.submit(task6);
+		pool.submit(task7);
+		pool.submit(task8);
+
+		pool.shutdown();
+		std::string log = pool.getLog();
+		EXPECT_NE(log.find("CPU threads affinity set"), std::string::npos);
+	}
+
+	{
+		SCOPED_TRACE("Creating ThreadPool with threads affinity. Expect affinity setting error");
+		ThreadPool pool(ThreadPoolSettings{.threadCount = 10,.startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
+		pool.shutdown();
+		std::string log = pool.getLog();
+		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores"), std::string::npos);
+	}
+}

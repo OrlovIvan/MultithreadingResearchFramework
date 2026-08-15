@@ -1,5 +1,6 @@
 #include "tp/ThreadPool.h"
 #include "tp/Profiler.h"
+#include <windows.h>
 
 using namespace tpool;
 using namespace profiler;
@@ -8,12 +9,14 @@ namespace tpool
 {
 	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings), m_poolProfiler(settings.profilerState, {})
 	{	
+		pushToLog(getCPUAndMemoryInfo());
 		createQueue(m_taskQueue, settings.queueType);
 
 		for (size_t i = 0;i < settings.threadCount; ++i)
 		{
 			m_threads.emplace_back(&ThreadPool::workThreadLoop, this, m_stopSource.get_token());
 		}
+		setThreadsAffinity();
 
 		if (settings.startCondition == ThreadPoolCreationState::Running)
 			startThreads();
@@ -62,6 +65,36 @@ namespace tpool
 			m_stream << "Profiler deactivated. No task timings data collected \n";
 		}
 		pushToLog("Main thread is shut down at: ", std::chrono::system_clock::now());
+	}
+
+	bool ThreadPool::setThreadsAffinity()
+	{
+		using namespace std::chrono_literals;
+		if (m_settings.affinity == ThreadsAffinity::Affinity)
+		{
+			if (m_threads.size() == std::thread::hardware_concurrency())
+			{
+				for (unsigned int i = 0; i < m_threads.size(); ++i)
+				{
+					DWORD_PTR dw = SetThreadAffinityMask(m_threads[i].native_handle(), DWORD_PTR(1) << i);
+					
+					if (dw == 0)
+					{
+						DWORD dwErr = GetLastError();
+						std::cerr << "SetThreadAffinityMask failed, GLE=" << dwErr << '\n';
+						return false;
+					}
+				}
+				pushToLog("CPU threads affinity set");
+			}
+			else
+			{
+				pushToLog("Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores");
+				std::cerr << "Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores" << std::endl;
+				return false;
+			}
+		}
+		return true;
 	}
 
 	void ThreadPool::workThreadLoop(std::stop_token stopToken)
