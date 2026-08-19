@@ -3,6 +3,7 @@
 #include "tp/Settings.h"
 
 using namespace tpool;
+using namespace common;
 
 TEST(TestTask, GlobalSettingsInit)
 {

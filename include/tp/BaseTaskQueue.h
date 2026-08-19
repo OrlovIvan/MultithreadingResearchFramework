@@ -23,7 +23,10 @@ namespace tpool
 
 		virtual bool push(Task&&) = 0;
 		virtual std::optional<Task> pop() = 0;
-		virtual bool erase(TaskID id) = 0;
+		virtual bool erase(TaskID id)
+		{
+			return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()
+		}
 		TaskQueueType getQueueType() const { return m_type; }
 		virtual size_t getSize() const = 0;
 		TaskState getTaskState(TaskID id)
@@ -41,13 +44,18 @@ namespace tpool
 			m_taskState[task.getTaskId()] = state;
 		}
 
-		void saveTaskStateToMap(TaskID taskId, TaskState state)
+	protected:
+		bool saveTaskStateToMap(TaskID taskId, TaskState state)
 		{
 			std::lock_guard<std::mutex> lock(m_taskStateMutex);
-			m_taskState[taskId] = state;
+			if (auto iter = m_taskState.find(taskId); iter != m_taskState.end())
+			{
+				m_taskState[taskId] = state;
+				return true;
+			}
+			return false;
 		}
 
-	protected:
 		std::mutex								m_queueOperationMutex;
 		std::mutex								m_taskStateMutex;
 		TaskQueueType							m_type{ TaskQueueType::Error };

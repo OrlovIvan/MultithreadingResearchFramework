@@ -5,20 +5,36 @@
 
 namespace tpool
 {
+	enum TimerPriorityQueuedTimeLaw
+	{
+		Linear,
+		Quadratic,
+		Custom
+	};
+
+	using TaskQueue = std::queue<Task>;
+
 	class TimerPriorityQueue
 	{
 	public:
-		TimerPriorityQueue() = default;
+		TimerPriorityQueue(common::Milliseconds priorityOneMaxQueueTimeMs, TimerPriorityQueuedTimeLaw queueTimeLaw = Linear, std::vector<common::Milliseconds> polynomeCoefs = std::vector<common::Milliseconds>());
 		~TimerPriorityQueue() {};
 
-		void push(Task&& task);
+		bool push(Task&& task);
 		std::optional<Task> pop();
 		bool empty() const;
-		size_t size() const { return m_queue.size(); }
+		size_t size() const;
+		common::Milliseconds getPriorityOneQueueTimeMs() const { return m_priorityOneQueueTime;	}
 
 	private:
-		
-		std::queue<Task> m_queue;	//TODO: temporary decision to make it work
-		//BinaryHeap m_queue;		// potential solution for priority growing
+		void reprioritizeTasks();
+		common::Milliseconds getMaxQueueTime(uint8_t priority);
+		common::Milliseconds computePolynome(uint8_t priority);
+
+		std::vector<TaskQueue>							m_priorityQueues;
+		std::unordered_map<TaskID, common::TimePoint>	m_taskQueuedTimes;
+		common::Milliseconds							m_priorityOneQueueTime;
+		TimerPriorityQueuedTimeLaw						m_queuedTimeLaw{ TimerPriorityQueuedTimeLaw::Linear};
+		std::vector<common::Milliseconds>				m_polynomialCoefficients; // polynome like ax^2 + bx + c where a,b,c are coefficients, x is priority
 	};
 } //namespace tpool

@@ -5,26 +5,19 @@
 #include <mutex>
 #include "tp/TaskIDGenerator.h"
 #include "tp/CommonTaskStructs.h"
+#include "tp/Common.h"
 
 namespace profiler
 {
-	using TimeStamp = std::chrono::system_clock::time_point;
-	using TimePoint = std::chrono::steady_clock::time_point;
-	using SystemClock = std::chrono::system_clock;
-
-	using Microseconds = std::chrono::microseconds;
-	using Milliseconds = std::chrono::milliseconds;
-	using HighResClock = std::chrono::high_resolution_clock;
-
 	struct TaskTimeStamps
 	{
-		TimeStamp	createTime;
-		TimeStamp	startTime;
-		TimeStamp	finishTime;
+		common::TimeStamp	createTime;
+		common::TimeStamp	startTime;
+		common::TimeStamp	finishTime;
 
-		TimePoint	queuedTimePoint;
-		TimePoint	startTimePoint;
-		TimePoint	finishTimePoint;
+		common::TimePoint	queuedTimePoint;
+		common::TimePoint	startTimePoint;
+		common::TimePoint	finishTimePoint;
 	};
 
 	using TimeStampsMap = std::unordered_map<tpool::TaskID, TaskTimeStamps>;
@@ -57,24 +50,24 @@ namespace profiler
 		Profiler(ProfilerState state, ProfilerKey key) : m_state(state) {}
 
 		void processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState);
-		void saveTaskCreatedTime(tpool::TaskID taskId, TimeStamp creationTime);
+		void saveTaskCreatedTime(tpool::TaskID taskId, common::TimeStamp creationTime);
 
-		std::optional<TimeStamp> getCreationTime(tpool::TaskID taskId);
-		std::optional<TimeStamp> getStartTime(tpool::TaskID taskId);
-		std::optional<TimeStamp> getFinishTime(tpool::TaskID taskId);
-		std::optional<Microseconds> getRunDurationTimeUs(tpool::TaskID taskId);
-		std::optional<Microseconds> getQueuedDurationTimeUs(tpool::TaskID taskId);
+		std::optional<common::TimeStamp> getCreationTime(tpool::TaskID taskId);
+		std::optional<common::TimeStamp> getStartTime(tpool::TaskID taskId);
+		std::optional<common::TimeStamp> getFinishTime(tpool::TaskID taskId);
+		std::optional<common::Microseconds> getRunDurationTimeUs(tpool::TaskID taskId);
+		std::optional<common::Microseconds> getQueuedDurationTimeUs(tpool::TaskID taskId);
 
-		std::optional<Microseconds> getRunMetric(ProfilingMetric metricType);
-		std::optional<Microseconds> getQueuedMetric(ProfilingMetric metricType);
+		std::optional<common::Microseconds> getRunMetric(ProfilingMetric metricType);
+		std::optional<common::Microseconds> getQueuedMetric(ProfilingMetric metricType);
 
 		ProfilerState getState() const { return m_state; }
 		
 	private:
 		Profiler() = delete;
 		Profiler(const Profiler&) = delete;
-		Microseconds getDurationTimeUs(TimePoint start, TimePoint stop);
-		std::optional<Microseconds> getMetric(std::vector<Microseconds>& runTimes, ProfilingMetric metricType);
+		
+		std::optional<common::Microseconds> getMetric(std::vector<common::Microseconds>& runTimes, ProfilingMetric metricType);
 
 		TimeStampsMap				m_timeStampsMap;
 		std::mutex					m_profilerMutex;

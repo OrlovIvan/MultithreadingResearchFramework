@@ -33,8 +33,7 @@ bool SimplePriorityTaskQueue::erase(TaskID id)
 {
 	// std::priority_queue doesn't support find() and popping from the middle
 	// A task to be erased will be marked as cancelled and will not be executed
-	BaseTaskQueue::saveTaskStateToMap(id, TaskState::Cancelled); // make this task a new state
-	return true;
+	return BaseTaskQueue::erase(id); // make this task a new state
 }
 
 bool SimplePriorityTaskQueue::empty()

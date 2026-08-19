@@ -16,6 +16,13 @@ namespace tpool
 		TaskStateKey() {};
 	};
 
+	class TaskPriorityKey
+	{
+		friend class TimerPriorityQueue;
+	private:
+		TaskPriorityKey() {};
+	};
+
 	class Task
 	{
 	public:
@@ -62,6 +69,7 @@ namespace tpool
 		void setTaskId(TaskID id, TaskIDKey key) { m_taskId = id; }
 		void setTaskState(TaskState state, TaskStateKey key);
 		void setProfilerPtr(profiler::Profiler* ptr, profiler::ProfilerKey key) { m_profiler = ptr; }
+		void setPriority(uint8_t priority, TaskPriorityKey key) { m_priority = priority; }
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
@@ -72,7 +80,7 @@ namespace tpool
 		TaskState					m_state{ TaskState::None };
 		std::string					m_description;
 		std::string					m_error;
-		profiler::TimeStamp			m_createdTime;
+		common::TimeStamp			m_createdTime;
 		profiler::Profiler*			m_profiler{nullptr};
 	};
 

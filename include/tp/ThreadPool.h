@@ -24,7 +24,7 @@ namespace tpool
 	struct ThreadPoolSettings
 	{
 		size_t							threadCount{ std::thread::hardware_concurrency() };
-		TaskQueueType					queueType{ TaskQueueType::SimplePriorityQueue };
+		QueueSettings					queueSettings;
 		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
 		profiler::ProfilerState			profilerState{ profiler::ProfilerState::Deactivated };
 		ThreadsAffinity					affinity{ ThreadsAffinity::NoAffinity };
@@ -49,19 +49,19 @@ namespace tpool
 			bool cancelTask(TaskID id);
 			std::string getLog();
 
-			std::optional<profiler::TimeStamp> getCreationTime(TaskID id);
-			std::optional<profiler::TimeStamp> getStartTime(TaskID id);
-			std::optional<profiler::TimeStamp> getFinishTime(TaskID id);
-			std::optional<profiler::Microseconds> getRunDurationTimeUs(TaskID id);
-			std::optional<profiler::Microseconds> getQueuedDurationTimeUs(TaskID id);
-			std::optional<profiler::Microseconds> getRunMetric(profiler::ProfilingMetric metricType);
-			std::optional<profiler::Microseconds> getQueuedMetric(profiler::ProfilingMetric metricType);
+			std::optional<common::TimeStamp> getCreationTime(TaskID id);
+			std::optional<common::TimeStamp> getStartTime(TaskID id);
+			std::optional<common::TimeStamp> getFinishTime(TaskID id);
+			std::optional<common::Microseconds> getRunDurationTimeUs(TaskID id);
+			std::optional<common::Microseconds> getQueuedDurationTimeUs(TaskID id);
+			std::optional<common::Microseconds> getRunMetric(profiler::ProfilingMetric metricType);
+			std::optional<common::Microseconds> getQueuedMetric(profiler::ProfilingMetric metricType);
 
 		private:
 			bool setThreadsAffinity();
 			void workThreadLoop(std::stop_token stopToken);
 			void pushToLog(const std::string& str);
-			void pushToLog(const std::string& str, profiler::TimeStamp time);
+			void pushToLog(const std::string& str, common::TimeStamp time);
 			void pushToLog(const Task& task);
 
 			std::vector<std::jthread>			m_threads;

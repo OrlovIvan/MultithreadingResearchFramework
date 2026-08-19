@@ -1,11 +1,12 @@
-#include "tp/Profiler.h"
-#include "tp/Settings.h"
 #include <algorithm>
 #include <iostream>
 #include <windows.h>
+#include "tp/Profiler.h"
+#include "tp/Settings.h"
 
 using namespace tpool;
 using namespace profiler;
+using namespace common;
 
 void Profiler::processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState)
 {	
@@ -80,7 +81,7 @@ std::optional<Microseconds> Profiler::getRunDurationTimeUs(tpool::TaskID taskId)
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
-		return getDurationTimeUs(iter->second.startTimePoint, iter->second.finishTimePoint);
+		return common::getDurationTimeUs(iter->second.startTimePoint, iter->second.finishTimePoint);
 	return std::nullopt;
 }
 
@@ -89,13 +90,12 @@ std::optional<Microseconds> Profiler::getQueuedDurationTimeUs(tpool::TaskID task
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
-		return getDurationTimeUs(iter->second.queuedTimePoint, iter->second.startTimePoint);
+	{
+		if(iter->second.startTimePoint == TimePoint())
+			return common::getDurationTimeUs(iter->second.queuedTimePoint, HighResClock::now());
+		return common::getDurationTimeUs(iter->second.queuedTimePoint, iter->second.startTimePoint);
+	}
 	return std::nullopt;
-}
-
-Microseconds Profiler::getDurationTimeUs(TimePoint beginTime, TimePoint endTime)
-{
-	return std::chrono::duration_cast<Microseconds>(endTime - beginTime);
 }
 
 std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
@@ -112,7 +112,7 @@ std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
 	uint16_t index{ 0 };
 	for (auto [_, taskTimes] : m_timeStampsMap)
 	{
-		runTimes[index++] = getDurationTimeUs(taskTimes.startTimePoint, taskTimes.finishTimePoint);
+		runTimes[index++] = common::getDurationTimeUs(taskTimes.startTimePoint, taskTimes.finishTimePoint);
 	}
 	
 	return getMetric(runTimes, metricType);
@@ -132,7 +132,7 @@ std::optional<Microseconds> Profiler::getQueuedMetric(ProfilingMetric metricType
 	uint16_t index{ 0 };
 	for (auto [_, taskTimes] : m_timeStampsMap)
 	{
-		runTimes[index++] = getDurationTimeUs(taskTimes.queuedTimePoint, taskTimes.startTimePoint);
+		runTimes[index++] = common::getDurationTimeUs(taskTimes.queuedTimePoint, taskTimes.startTimePoint);
 	}
 
 	return getMetric(runTimes, metricType);
@@ -165,63 +165,66 @@ std::optional<Microseconds> Profiler::getMetric(std::vector<Microseconds>& runTi
 	return runTimes[metricIndex];
 }
 
-std::string profiler::getProfilingMetricName(ProfilingMetric metricType)
+namespace profiler
 {
-	switch (metricType)
+	std::string profiler::getProfilingMetricName(ProfilingMetric metricType)
 	{
-	case ProfilingMetric::p50:
-		return "p50";
-	case ProfilingMetric::p75:
-		return "p75";
-	case ProfilingMetric::p90:
-		return "p90";
-	case ProfilingMetric::p95:
-		return "p95";
-	case ProfilingMetric::p99:
-		return "p99";		
-	}
-	return "Unknown metric name";
-}
-
-std::string profiler::getCPUAndMemoryInfo()
-{
-	try
-	{
-		int CPUInfo[4] = { -1 };
-		unsigned   nExIds, i = 0;
-		char CPUBrandString[0x40];
-		// Get the information associated with each extended ID.
-		__cpuid(CPUInfo, 0x80000000);
-		nExIds = CPUInfo[0];
-		for (i = 0x80000000; i <= nExIds; ++i)
+		switch (metricType)
 		{
-			__cpuid(CPUInfo, i);
-			// Interpret CPU brand string
-			if (i == 0x80000002)
-				memcpy(CPUBrandString, CPUInfo, sizeof(CPUInfo));
-			else if (i == 0x80000003)
-				memcpy(CPUBrandString + 16, CPUInfo, sizeof(CPUInfo));
-			else if (i == 0x80000004)
-				memcpy(CPUBrandString + 32, CPUInfo, sizeof(CPUInfo));
+		case ProfilingMetric::p50:
+			return "p50";
+		case ProfilingMetric::p75:
+			return "p75";
+		case ProfilingMetric::p90:
+			return "p90";
+		case ProfilingMetric::p95:
+			return "p95";
+		case ProfilingMetric::p99:
+			return "p99";
 		}
-		//string includes manufacturer, model and clockspeed
-
-		std::ostringstream os;
-		os << "-----------------------" << std::endl;
-		os << "CPU Type: " << CPUBrandString << std::endl;
-		SYSTEM_INFO sysInfo;
-		GetSystemInfo(&sysInfo);
-		os << "Number of Cores: " << sysInfo.dwNumberOfProcessors << std::endl;
-
-		MEMORYSTATUSEX statex;
-		statex.dwLength = sizeof(statex);
-		GlobalMemoryStatusEx(&statex);
-		os << "Total System Memory: " << (statex.ullTotalPhys / 1024) / 1024 << "MB" << std::endl;
-		os << "-----------------------" << std::endl;
-		return os.str();
+		return "Unknown metric name";
 	}
-	catch (...)
+
+	std::string profiler::getCPUAndMemoryInfo()
 	{
-		return "Reading CPU and Memory error";
+		try
+		{
+			int CPUInfo[4] = { -1 };
+			unsigned   nExIds, i = 0;
+			char CPUBrandString[0x40];
+			// Get the information associated with each extended ID.
+			__cpuid(CPUInfo, 0x80000000);
+			nExIds = CPUInfo[0];
+			for (i = 0x80000000; i <= nExIds; ++i)
+			{
+				__cpuid(CPUInfo, i);
+				// Interpret CPU brand string
+				if (i == 0x80000002)
+					memcpy(CPUBrandString, CPUInfo, sizeof(CPUInfo));
+				else if (i == 0x80000003)
+					memcpy(CPUBrandString + 16, CPUInfo, sizeof(CPUInfo));
+				else if (i == 0x80000004)
+					memcpy(CPUBrandString + 32, CPUInfo, sizeof(CPUInfo));
+			}
+			//string includes manufacturer, model and clockspeed
+
+			std::ostringstream os;
+			os << "-----------------------" << std::endl;
+			os << "CPU Type: " << CPUBrandString << std::endl;
+			SYSTEM_INFO sysInfo;
+			GetSystemInfo(&sysInfo);
+			os << "Number of Cores: " << sysInfo.dwNumberOfProcessors << std::endl;
+
+			MEMORYSTATUSEX statex;
+			statex.dwLength = sizeof(statex);
+			GlobalMemoryStatusEx(&statex);
+			os << "Total System Memory: " << (statex.ullTotalPhys / 1024) / 1024 << "MB" << std::endl;
+			os << "-----------------------" << std::endl;
+			return os.str();
+		}
+		catch (...)
+		{
+			return "Reading CPU and Memory error";
+		}
 	}
-}
+} // namespace profiler

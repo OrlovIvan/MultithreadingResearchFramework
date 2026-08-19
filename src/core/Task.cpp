@@ -2,11 +2,12 @@
 #include "tp/Settings.h"
 
 using namespace tpool;
+using namespace common;
 
 Task::Task(std::function<void()> function, uint8_t priority, std::string description)
     : m_function(std::move(function)), m_priority(priority), m_description(description)
 {
-	m_createdTime = profiler::SystemClock::now();
+	m_createdTime = SystemClock::now();
 	setTaskState(TaskState::Created, {});
 }
 
@@ -21,8 +22,10 @@ inline void Task::setTaskState(TaskState state, TaskStateKey key)
 			m_profiler->processTaskTimeStamps(m_taskId, m_state);
 
 			// When task is pushed to a queue, save its creation time
-			if(m_state == TaskState::Queued)
-				m_profiler->saveTaskCreatedTime(m_taskId, m_createdTime);			
+			if (m_state == TaskState::Queued)
+			{
+				m_profiler->saveTaskCreatedTime(m_taskId, m_createdTime);
+			}
 		}
 	}
 }

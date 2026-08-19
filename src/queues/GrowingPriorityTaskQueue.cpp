@@ -11,8 +11,7 @@ bool GrowingPriorityTaskQueue::push(Task&& task)
 	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 	BaseTaskQueue::setTaskState(task, TaskState::Queued); // make this task a new state
 
-	m_taskQueue.push(std::move(task));	
-	return true;
+	return m_taskQueue.push(std::move(task));
 }
 
 std::optional<Task> GrowingPriorityTaskQueue::pop()

@@ -131,6 +131,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
+    <ClInclude Include="..\include\tp\Common.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
     <ClInclude Include="..\include\tp\GrowingPriorityTaskQueue.h" />
     <ClInclude Include="..\include\tp\Profiler.h" />

@@ -5,6 +5,7 @@
 
 using namespace tpool;
 using namespace profiler;
+using namespace common;
 
 TEST(TestProfiler, MemCPUInfo)
 {

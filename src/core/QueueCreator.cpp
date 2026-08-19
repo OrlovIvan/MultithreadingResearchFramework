@@ -2,15 +2,15 @@
 #include "tp/SimplePriorityTaskQueue.h"
 #include "tp/GrowingPriorityTaskQueue.h"
 
-void tpool::createQueue(BaseTaskQueuePtr& ptr, TaskQueueType queueType)
+void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
 {
-	switch (queueType)
+	switch (queueSettings.queueType)
 	{
 	case TaskQueueType::SimplePriorityQueue:
 		ptr = std::make_unique<SimplePriorityTaskQueue>();
 		break;
 	case TaskQueueType::GrowingPriorityQueue:
-		ptr = std::make_unique<GrowingPriorityTaskQueue>();
+		ptr = std::make_unique<GrowingPriorityTaskQueue>(queueSettings.priorityOneMaxQueueTimeMs, queueSettings.queueTimeLaw, queueSettings.customPolynomeCoefs);
 		break;
 	case TaskQueueType::SPSC:
 		// TODO:

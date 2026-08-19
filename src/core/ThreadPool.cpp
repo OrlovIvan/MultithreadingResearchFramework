@@ -4,13 +4,14 @@
 
 using namespace tpool;
 using namespace profiler;
+using namespace common;
 
 namespace tpool
 {
 	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings), m_poolProfiler(settings.profilerState, {})
 	{	
 		pushToLog(getCPUAndMemoryInfo());
-		createQueue(m_taskQueue, settings.queueType);
+		createQueue(m_taskQueue, settings.queueSettings);
 
 		for (size_t i = 0;i < settings.threadCount; ++i)
 		{
@@ -93,7 +94,9 @@ namespace tpool
 			else
 			{
 				pushToLog("Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores");
+#ifdef _DEBUG
 				std::cerr << "Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores" << std::endl;
+#endif
 				return false;
 			}
 		}
