@@ -12,6 +12,15 @@ TEST(TestTask, GlobalSettingsInit)
 #endif
 }
 
+TEST(TestTask, TestTaskDescription)
+{
+	auto funcObj = [&]() {return;};
+	std::string description{ "Test task" };
+	Task task(funcObj, 0, description);
+	EXPECT_EQ(task.getState(), TaskState::Created);
+	EXPECT_EQ(task.getDescription(), description);
+}
+
 TEST(TestTask, TestTaskState)
 {
 	auto funcObj = [&]() {return;};

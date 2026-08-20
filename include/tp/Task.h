@@ -10,7 +10,7 @@ namespace tpool
 {
 	class TaskStateKey
 	{
-		friend class BaseTaskQueue;
+		friend class MutexBasedQueue;
 		friend class Task;
 	private:
 		TaskStateKey() {};
@@ -36,6 +36,7 @@ namespace tpool
 		const TaskState getState() const	{ return m_state; }
 		const uint8_t	getPriority() const { return m_priority; }
 		const TaskID	getTaskId() const	{ return m_taskId; }
+		const std::string	getDescription() const { return m_description; }
 
 		void operator()()
 		{

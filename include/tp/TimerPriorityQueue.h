@@ -1,5 +1,6 @@
 #pragma once
 #include "Task.h"
+#include "Common.h"
 #include <optional>
 #include <queue>
 
@@ -13,11 +14,14 @@ namespace tpool
 	};
 
 	using TaskQueue = std::queue<Task>;
+	using PolynomeCoefficients = std::vector<double>;
 
 	class TimerPriorityQueue
 	{
 	public:
-		TimerPriorityQueue(common::Milliseconds priorityOneMaxQueueTimeMs, TimerPriorityQueuedTimeLaw queueTimeLaw = Linear, std::vector<common::Milliseconds> polynomeCoefs = std::vector<common::Milliseconds>());
+		TimerPriorityQueue(common::Milliseconds priorityOneMaxQueueTimeMs,
+			TimerPriorityQueuedTimeLaw queueTimeLaw = Linear,
+			PolynomeCoefficients polynomeCoefs = PolynomeCoefficients());
 		~TimerPriorityQueue() {};
 
 		bool push(Task&& task);
@@ -35,6 +39,6 @@ namespace tpool
 		std::unordered_map<TaskID, common::TimePoint>	m_taskQueuedTimes;
 		common::Milliseconds							m_priorityOneQueueTime;
 		TimerPriorityQueuedTimeLaw						m_queuedTimeLaw{ TimerPriorityQueuedTimeLaw::Linear};
-		std::vector<common::Milliseconds>				m_polynomialCoefficients; // polynome like ax^2 + bx + c where a,b,c are coefficients, x is priority
+		PolynomeCoefficients							m_polynomialCoefficients; // polynome like ax^2 + bx + c where a,b,c are double coefficients (means milliseconds), x is priority
 	};
 } //namespace tpool

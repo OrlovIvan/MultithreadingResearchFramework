@@ -51,6 +51,9 @@
     <ClInclude Include="..\include\tp\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\tp\MutexBasedQueue.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\core\Shutdown.cpp">

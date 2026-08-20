@@ -115,16 +115,12 @@ namespace tpool
 			if (auto task = m_taskQueue->pop(); task.has_value())
 			{
 				Task& taskObj = task.value();
-				if (m_taskQueue->getTaskState(taskObj.getTaskId()) != TaskState::Cancelled)
+				if(taskObj.getState() != TaskState::Cancelled)
 				{
 					m_taskQueue->setTaskState(taskObj, TaskState::Running); // make this task a new state
 					taskObj.run();
 					m_taskQueue->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
 					pushToLog(taskObj);
-				}
-				else
-				{
-					m_taskQueue->setTaskState(taskObj, TaskState::Cancelled); // if this task was cancelled, set task state to Cancelled
 				}
 			}
 			std::this_thread::sleep_for(Microseconds(1000));
@@ -172,6 +168,11 @@ namespace tpool
 		{
 			TaskID id = task.getTaskId();
 			m_stream << "Task: " << id;
+			if (std::string desc = task.getDescription(); !desc.empty())
+			{
+				m_stream << " (" << desc << ")";
+			}
+
 			if (auto creTime = m_poolProfiler.getCreationTime(id); creTime.has_value())
 				m_stream << ".\t Created: " << creTime.value();
 			else

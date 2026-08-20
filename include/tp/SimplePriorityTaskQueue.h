@@ -1,10 +1,10 @@
 #pragma once
-#include "BaseTaskQueue.h"
+#include "MutexBasedQueue.h"
 #include <queue>
 
 namespace tpool
 {
-	class SimplePriorityTaskQueue : public BaseTaskQueue
+	class SimplePriorityTaskQueue : public MutexBasedQueue
 	{
 	public:
 		SimplePriorityTaskQueue()

@@ -9,7 +9,7 @@ GrowingPriorityTaskQueue::~GrowingPriorityTaskQueue()
 bool GrowingPriorityTaskQueue::push(Task&& task)
 {
 	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
-	BaseTaskQueue::setTaskState(task, TaskState::Queued); // make this task a new state
+	MutexBasedQueue::setTaskState(task, TaskState::Queued); // make this task a new state
 
 	return m_taskQueue.push(std::move(task));
 }
@@ -18,9 +18,16 @@ std::optional<Task> GrowingPriorityTaskQueue::pop()
 {
 	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 
-	if (auto result = m_taskQueue.pop(); result.has_value())
+	if (auto opTask = m_taskQueue.pop(); opTask.has_value())
 	{
-		return result.value();
+		Task& task = opTask.value();
+		auto taskStateFromQueue = getTaskState(task.getTaskId());
+		if (task.getState() != taskStateFromQueue)
+		{
+			MutexBasedQueue::setTaskState(task, taskStateFromQueue);
+		}
+
+		return task;
 	}
 	
 	return std::nullopt;

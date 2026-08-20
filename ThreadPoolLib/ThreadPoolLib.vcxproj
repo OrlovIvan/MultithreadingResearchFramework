@@ -134,6 +134,7 @@
     <ClInclude Include="..\include\tp\Common.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
     <ClInclude Include="..\include\tp\GrowingPriorityTaskQueue.h" />
+    <ClInclude Include="..\include\tp\MutexBasedQueue.h" />
     <ClInclude Include="..\include\tp\Profiler.h" />
     <ClInclude Include="..\include\tp\QueueCreator.h" />
     <ClInclude Include="..\include\tp\Settings.h" />

@@ -52,9 +52,10 @@ TEST(TestProfiler, TestMetrics)
 	}
 
 	std::sort(tasksRunTimes.begin(), tasksRunTimes.end());
-	EXPECT_EQ(tasksRunTimes[taskCount*0.5], pool.getQueuedMetric(ProfilingMetric::p50));
-	EXPECT_EQ(tasksRunTimes[taskCount * 0.75], pool.getQueuedMetric(ProfilingMetric::p75));
-	EXPECT_EQ(tasksRunTimes[taskCount * 0.90], pool.getQueuedMetric(ProfilingMetric::p90));
-	EXPECT_EQ(tasksRunTimes[taskCount * 0.95], pool.getQueuedMetric(ProfilingMetric::p95));
-	EXPECT_EQ(tasksRunTimes[taskCount * 0.99], pool.getQueuedMetric(ProfilingMetric::p99));
+	EXPECT_TRUE(pool.getQueuedMetric(ProfilingMetric::p50).has_value());
+	EXPECT_EQ(tasksRunTimes[taskCount * 0.5], pool.getQueuedMetric(ProfilingMetric::p50).value());
+	EXPECT_EQ(tasksRunTimes[taskCount * 0.75], pool.getQueuedMetric(ProfilingMetric::p75).value());
+	EXPECT_EQ(tasksRunTimes[taskCount * 0.90], pool.getQueuedMetric(ProfilingMetric::p90).value());
+	EXPECT_EQ(tasksRunTimes[taskCount * 0.95], pool.getQueuedMetric(ProfilingMetric::p95).value());
+	EXPECT_EQ(tasksRunTimes[taskCount * 0.99], pool.getQueuedMetric(ProfilingMetric::p99).value());
 }

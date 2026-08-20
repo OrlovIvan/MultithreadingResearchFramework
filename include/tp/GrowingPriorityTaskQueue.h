@@ -1,16 +1,16 @@
 #pragma once
-#include "BaseTaskQueue.h"
+#include "MutexBasedQueue.h"
 #include "TimerPriorityQueue.h"
 #include <queue>
 
 namespace tpool
 {
-	class GrowingPriorityTaskQueue : public BaseTaskQueue
+	class GrowingPriorityTaskQueue : public MutexBasedQueue
 	{
 	public:
 		GrowingPriorityTaskQueue(common::Milliseconds priorityOneMaxQueueTimeMs,
 			TimerPriorityQueuedTimeLaw queueTimeLaw = Linear,
-			std::vector<common::Milliseconds> polynomeCoefs = std::vector<common::Milliseconds>())
+			PolynomeCoefficients polynomeCoefs = PolynomeCoefficients())
 			: m_taskQueue(priorityOneMaxQueueTimeMs, queueTimeLaw, polynomeCoefs)
 		{
 			m_type = TaskQueueType::GrowingPriorityQueue;

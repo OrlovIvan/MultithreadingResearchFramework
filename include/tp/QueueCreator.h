@@ -12,7 +12,7 @@ namespace tpool
 		TaskQueueType						queueType{ TaskQueueType::SimplePriorityQueue };
 		common::Milliseconds				priorityOneMaxQueueTimeMs{ common::Milliseconds(50)};
 		TimerPriorityQueuedTimeLaw			queueTimeLaw{ TimerPriorityQueuedTimeLaw::Linear };
-		std::vector<common::Milliseconds>	customPolynomeCoefs;
+		PolynomeCoefficients				customPolynomeCoefs;
 	};
 
 	void createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings);

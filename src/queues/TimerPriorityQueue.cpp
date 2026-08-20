@@ -3,7 +3,7 @@
 using namespace tpool;
 using namespace common;
 
-TimerPriorityQueue::TimerPriorityQueue(Milliseconds priorityOneMaxQueueTimeMs, TimerPriorityQueuedTimeLaw queueTimeLaw, std::vector<common::Milliseconds> coefs)
+TimerPriorityQueue::TimerPriorityQueue(Milliseconds priorityOneMaxQueueTimeMs, TimerPriorityQueuedTimeLaw queueTimeLaw, PolynomeCoefficients coefs)
 	: m_priorityOneQueueTime(priorityOneMaxQueueTimeMs), m_queuedTimeLaw(queueTimeLaw), m_polynomialCoefficients(coefs)
 {
 	// add the first queue for priority = 0
@@ -113,6 +113,7 @@ common::Milliseconds TimerPriorityQueue::getMaxQueueTime(uint8_t priority)
 	case TimerPriorityQueuedTimeLaw::Custom:
 		return computePolynome(priority);
 	}
+	return common::Milliseconds(0);
 }
 
 common::Milliseconds TimerPriorityQueue::computePolynome(uint8_t priority)
@@ -125,6 +126,8 @@ common::Milliseconds TimerPriorityQueue::computePolynome(uint8_t priority)
 
 	for (auto coefIndex = 0; coefIndex < size; ++coefIndex)
 	{
-		result += common::Milliseconds(static_cast<long long>(m_polynomialCoefficients[coefIndex].count() * pow(priority, size - 1 - coefIndex)));
+		result += common::Milliseconds(static_cast<long long>(m_polynomialCoefficients[coefIndex] * pow(priority, size - 1 - coefIndex)));
 	}
+
+	return result;
 }
