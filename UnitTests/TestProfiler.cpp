@@ -45,13 +45,27 @@ TEST(TestProfiler, TestMetrics)
 	pool.shutdown();
 
 	std::vector<Microseconds> tasksRunTimes;
-	for (int i = 0;i < taskCount;++i)
+	for (int i = 0;i < taskCount; ++i)
 	{
-		if(auto runTime = pool.getQueuedDurationTimeUs(tasksIds[i]); runTime.has_value())
-		tasksRunTimes.push_back(runTime.value());
+		if (auto runTime = pool.getQueuedDurationTimeUs(tasksIds[i]); runTime.has_value())
+		{
+			tasksRunTimes.push_back(runTime.value());
+			std::cout << "Task " << tasksIds[i] << " run time: " << runTime.value() << std::endl;
+		}
+		else
+			std::cerr << "No time for task " << tasksIds[i] << std::endl;
 	}
+	EXPECT_EQ(tasksRunTimes.size(), taskCount);
+	std::cout << "tasksRunTimes size: " << tasksRunTimes.size() << std::endl;
 
 	std::sort(tasksRunTimes.begin(), tasksRunTimes.end());
+	std::cout << "Sorted times:" << std::endl;
+	for (int i=0; i< tasksRunTimes.size();++i)
+	{
+		auto taskTime = tasksRunTimes[i];
+		std::cout << "Index: " << i << ". Run time: " << taskTime << std::endl;
+	}
+
 	EXPECT_TRUE(pool.getQueuedMetric(ProfilingMetric::p50).has_value());
 	EXPECT_EQ(tasksRunTimes[taskCount * 0.5], pool.getQueuedMetric(ProfilingMetric::p50).value());
 	EXPECT_EQ(tasksRunTimes[taskCount * 0.75], pool.getQueuedMetric(ProfilingMetric::p75).value());
