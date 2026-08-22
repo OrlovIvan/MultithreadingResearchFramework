@@ -15,6 +15,7 @@ namespace tpool
 		virtual bool push(Task&&) = 0;
 		virtual std::optional<Task> pop() = 0;
 		virtual size_t getSize() const = 0;
+		virtual bool empty() = 0;
 		bool erase(TaskID id) override
 		{
 			return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()

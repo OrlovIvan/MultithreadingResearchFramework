@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <chrono>
 #include <mutex>
+#include <expected>
 #include "tp/TaskIDGenerator.h"
 #include "tp/CommonTaskStructs.h"
 #include "tp/Common.h"
@@ -55,8 +56,9 @@ namespace profiler
 		std::optional<common::TimeStamp> getCreationTime(tpool::TaskID taskId);
 		std::optional<common::TimeStamp> getStartTime(tpool::TaskID taskId);
 		std::optional<common::TimeStamp> getFinishTime(tpool::TaskID taskId);
-		std::optional<common::Microseconds> getRunDurationTimeUs(tpool::TaskID taskId);
-		std::optional<common::Microseconds> getQueuedDurationTimeUs(tpool::TaskID taskId);
+
+		std::expected<common::Microseconds, common::optMicroseconds> getRunDurationTimeUs(tpool::TaskID taskId);
+		std::expected<common::Microseconds, common::optMicroseconds> getQueuedDurationTimeUs(tpool::TaskID taskId);
 
 		std::optional<common::Microseconds> getRunMetric(ProfilingMetric metricType);
 		std::optional<common::Microseconds> getQueuedMetric(ProfilingMetric metricType);

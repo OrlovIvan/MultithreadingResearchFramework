@@ -22,10 +22,10 @@ namespace tpool
 		bool erase(TaskID id) override;
 		size_t getSize() const override { return m_taskQueue.size(); }
 		common::Milliseconds getPriorityOneQueueTimeMs() const { return m_taskQueue.getPriorityOneQueueTimeMs(); }
+		bool empty() override;
 
 	private:
 		GrowingPriorityTaskQueue() = delete;
-		bool empty();
 
 		TimerPriorityQueue m_taskQueue;
 	};

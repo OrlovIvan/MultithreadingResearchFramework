@@ -48,11 +48,35 @@ namespace tpool
 		m_startThreads.store(true, std::memory_order_relaxed);
 	}
 
-	void ThreadPool::shutdown()
+	void ThreadPool::shutdown(ShutdownWaitPolicy waitPolicy, Milliseconds timeoutMs)
 	{
 		pushToLog("Main thread shutting down at: ", std::chrono::system_clock::now());
+
 		if (!m_startThreads)
 			startThreads();
+
+		switch (waitPolicy)
+		{
+		case ShutdownWaitPolicy::ImmediateStop:
+			break;
+		case ShutdownWaitPolicy::WaitForEmptyQueue:
+		{
+			while (!m_taskQueue->empty())
+			{
+				std::this_thread::sleep_for(Milliseconds(500));
+			}
+		}
+			break;
+		case ShutdownWaitPolicy::WaitTimeout:
+		{
+			TimePoint waitStart = HighResClock::now();
+			while (getDurationTime<Milliseconds>(waitStart, HighResClock::now()) < timeoutMs)
+			{
+				std::this_thread::sleep_for(Milliseconds(10));
+			}
+		}
+			break;
+		}
 
 		m_stopSource.request_stop();
 		for (auto& thread : m_threads)
@@ -68,6 +92,12 @@ namespace tpool
 		{
 			m_stream << "Profiler deactivated. No task timings data collected \n";
 		}
+#ifdef _DEBUG
+		std::ostringstream s;
+		s << "Queue size(): " << m_taskQueue->getSize() << std::endl;
+		pushToLog(s.str());
+#endif
+
 		pushToLog("Main thread is shut down at: ", std::chrono::system_clock::now());
 	}
 
@@ -229,18 +259,22 @@ namespace tpool
 		return std::nullopt;
 	}
 
-	std::optional<Microseconds> ThreadPool::getRunDurationTimeUs(TaskID id)
+	// If task was already finished, return time amount from start to finish
+	// Otherwise, return std::unexpected: time from start until the method is called or nullopt if taskId wasn't found
+	std::expected<common::Microseconds, common::optMicroseconds> ThreadPool::getRunDurationTimeUs(TaskID taskId)
 	{
 		if (m_poolProfiler.getState() == ProfilerState::Activated)
-			return m_poolProfiler.getRunDurationTimeUs(id);
-		return std::nullopt;
+			return m_poolProfiler.getRunDurationTimeUs(taskId);
+		return std::unexpected(std::nullopt);
 	}
 
-	std::optional<Microseconds> ThreadPool::getQueuedDurationTimeUs(TaskID id)
+	// If task was already started, return time amount it was kept in queue until start
+	// Otherwise, return std::unexpected: time from pushing the task to a queue until the method is called or nullopt if taskId wasn't found
+	std::expected<Microseconds, optMicroseconds> ThreadPool::getQueuedDurationTimeUs(TaskID taskId)
 	{
 		if (m_poolProfiler.getState() == ProfilerState::Activated) //TODO: maybe move check to Profiler
-			return m_poolProfiler.getQueuedDurationTimeUs(id);
-		return std::nullopt;
+			return m_poolProfiler.getQueuedDurationTimeUs(taskId);
+		return std::unexpected(std::nullopt);
 	}
 
 	std::optional<Microseconds> ThreadPool::getRunMetric(ProfilingMetric metricType)

@@ -28,7 +28,7 @@ TEST(TestProfiler, TestMetrics)
 	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended, .profilerState = ProfilerState::Activated });
 	std::vector<TaskID> tasksIds;
 
-	const int taskCount = 100;
+	const size_t taskCount = 100;
 	for (int i = 0;i < taskCount;++i)
 	{
 		auto funcObj = [&]()
@@ -42,28 +42,28 @@ TEST(TestProfiler, TestMetrics)
 
 	pool.startThreads();
 	std::this_thread::sleep_for(Milliseconds(1000));
-	pool.shutdown();
+	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	std::vector<Microseconds> tasksRunTimes;
-	for (int i = 0;i < taskCount; ++i)
+	for (auto i = 0;i < taskCount; ++i)
 	{
-		if (auto runTime = pool.getQueuedDurationTimeUs(tasksIds[i]); runTime.has_value())
+		if (auto queuedTime = pool.getQueuedDurationTimeUs(tasksIds[i]); queuedTime.has_value())
 		{
-			tasksRunTimes.push_back(runTime.value());
-			std::cout << "Task " << tasksIds[i] << " run time: " << runTime.value() << std::endl;
+			tasksRunTimes.push_back(queuedTime.value());
 		}
 		else
-			std::cerr << "No time for task " << tasksIds[i] << std::endl;
+		{
+			if(!queuedTime.error().has_value())
+				std::cerr << "No time for task " << tasksIds[i] << std::endl;
+			std::cout << "Task " << tasksIds[i] << " Queued time. Not finished: " << queuedTime.error().value() << std::endl;
+		}
 	}
 	EXPECT_EQ(tasksRunTimes.size(), taskCount);
-	std::cout << "tasksRunTimes size: " << tasksRunTimes.size() << std::endl;
 
 	std::sort(tasksRunTimes.begin(), tasksRunTimes.end());
-	std::cout << "Sorted times:" << std::endl;
-	for (int i=0; i< tasksRunTimes.size();++i)
+	for (auto i=0; i< tasksRunTimes.size();++i)
 	{
 		auto taskTime = tasksRunTimes[i];
-		std::cout << "Index: " << i << ". Run time: " << taskTime << std::endl;
 	}
 
 	EXPECT_TRUE(pool.getQueuedMetric(ProfilingMetric::p50).has_value());

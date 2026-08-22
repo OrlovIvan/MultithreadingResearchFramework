@@ -4,6 +4,7 @@
 #include <thread>
 #include <mutex>
 #include <chrono>
+#include <expected>
 #include "Task.h"
 #include "tp/QueueCreator.h"
 
@@ -19,6 +20,13 @@ namespace tpool
 	{
 		NoAffinity,
 		Affinity
+	};
+
+	enum class ShutdownWaitPolicy
+	{
+		ImmediateStop,
+		WaitForEmptyQueue,
+		WaitTimeout
 	};
 
 	struct ThreadPoolSettings
@@ -43,7 +51,7 @@ namespace tpool
 
 			TaskID submit(Task& task);
 			void startThreads();
-			void shutdown();
+			void shutdown(ShutdownWaitPolicy waitPolicy = ShutdownWaitPolicy::WaitForEmptyQueue, common::Milliseconds timeoutMs = common::Milliseconds(0));
 
 			TaskState getTaskState(TaskID id);
 			bool cancelTask(TaskID id);
@@ -52,8 +60,8 @@ namespace tpool
 			std::optional<common::TimeStamp> getCreationTime(TaskID id);
 			std::optional<common::TimeStamp> getStartTime(TaskID id);
 			std::optional<common::TimeStamp> getFinishTime(TaskID id);
-			std::optional<common::Microseconds> getRunDurationTimeUs(TaskID id);
-			std::optional<common::Microseconds> getQueuedDurationTimeUs(TaskID id);
+			std::expected<common::Microseconds, common::optMicroseconds> getRunDurationTimeUs(TaskID taskId);
+			std::expected<common::Microseconds, common::optMicroseconds> getQueuedDurationTimeUs(tpool::TaskID taskId);
 			std::optional<common::Microseconds> getRunMetric(profiler::ProfilingMetric metricType);
 			std::optional<common::Microseconds> getQueuedMetric(profiler::ProfilingMetric metricType);
 

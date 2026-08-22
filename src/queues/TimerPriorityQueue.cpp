@@ -12,12 +12,12 @@ TimerPriorityQueue::TimerPriorityQueue(Milliseconds priorityOneMaxQueueTimeMs, T
 
 bool TimerPriorityQueue::push(Task&& task)
 {
-	int taskPriority = task.getPriority();
+	auto taskPriority = task.getPriority();
 
 	// if there is no queue for this priority, we need to add all missing queues before this priority and for it
 	if (taskPriority > m_priorityQueues.size())
 	{
-		for (unsigned i = m_priorityQueues.size(); i <= taskPriority;++i)
+		for (auto i = m_priorityQueues.size(); i <= taskPriority;++i)
 		{
 			m_priorityQueues.push_back(TaskQueue());
 		}
@@ -84,7 +84,7 @@ void TimerPriorityQueue::reprioritizeTasks()
 			{
 				Task task{ m_priorityQueues[qIndex].front() };
 				m_priorityQueues[qIndex].pop();
-				auto delay = std::chrono::duration_cast<Milliseconds>(common::getDurationTimeUs(m_taskQueuedTimes[task.getTaskId()], currentTimePoint));
+				auto delay = common::getDurationTime<Milliseconds>(m_taskQueuedTimes[task.getTaskId()], currentTimePoint);
 				if (delay > getMaxQueueTime(priority))
 				{
 					// if task is queued longer than maximum time, increase its priority and push to higher priority queue
@@ -121,7 +121,7 @@ common::Milliseconds TimerPriorityQueue::computePolynome(uint8_t priority)
 	if (m_polynomialCoefficients.empty())
 		return m_priorityOneQueueTime;
 
-	uint8_t size = m_polynomialCoefficients.size();
+	auto size = m_polynomialCoefficients.size();
 	common::Milliseconds result{};
 
 	for (auto coefIndex = 0; coefIndex < size; ++coefIndex)

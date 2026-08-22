@@ -76,26 +76,38 @@ std::optional<TimeStamp> Profiler::getFinishTime(tpool::TaskID taskId)
 	return std::nullopt;
 }
 
-std::optional<Microseconds> Profiler::getRunDurationTimeUs(tpool::TaskID taskId)
-{
-	std::lock_guard<std::mutex> lock(m_profilerMutex);
-	auto iter = m_timeStampsMap.find(taskId);
-	if (iter != m_timeStampsMap.end())
-		return common::getDurationTimeUs(iter->second.startTimePoint, iter->second.finishTimePoint);
-	return std::nullopt;
-}
-
-std::optional<Microseconds> Profiler::getQueuedDurationTimeUs(tpool::TaskID taskId)
+// If task was already finished, return time amount from start to finish
+// Otherwise, return std::unexpected: time from start until the method is called or nullopt if taskId wasn't found
+std::expected<common::Microseconds, common::optMicroseconds> Profiler::getRunDurationTimeUs(tpool::TaskID taskId)
 {
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
 	auto iter = m_timeStampsMap.find(taskId);
 	if (iter != m_timeStampsMap.end())
 	{
-		if(iter->second.startTimePoint == TimePoint())
-			return common::getDurationTimeUs(iter->second.queuedTimePoint, HighResClock::now());
-		return common::getDurationTimeUs(iter->second.queuedTimePoint, iter->second.startTimePoint);
+		if (iter->second.finishTimePoint == TimePoint())	// task is not finished yet
+			return std::unexpected(common::getDurationTime<Microseconds>(iter->second.startTimePoint, HighResClock::now()));
+
+		return common::getDurationTime<Microseconds>(iter->second.startTimePoint, iter->second.finishTimePoint);
 	}
-	return std::nullopt;
+	return std::unexpected(std::nullopt);
+}
+
+// If task was already started, return time amount it was kept in queue until start
+// Otherwise, return std::unexpected: time from pushing the task to a queue until the method is called or nullopt if taskId wasn't found
+std::expected<Microseconds, optMicroseconds> Profiler::getQueuedDurationTimeUs(tpool::TaskID taskId)
+{
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
+	auto iter = m_timeStampsMap.find(taskId);
+	if (iter != m_timeStampsMap.end())
+	{
+		// in the case of the task was queued, but not started yet,
+		// return time between pushing it to a queue and current moment
+		if(iter->second.startTimePoint == TimePoint())		// task is not started yet
+			return std::unexpected(common::getDurationTime<Microseconds>(iter->second.queuedTimePoint, HighResClock::now()));
+
+		return common::getDurationTime<Microseconds>(iter->second.queuedTimePoint, iter->second.startTimePoint);
+	}
+	return std::unexpected(std::nullopt);
 }
 
 std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
@@ -112,7 +124,7 @@ std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
 	uint16_t index{ 0 };
 	for (auto [_, taskTimes] : m_timeStampsMap)
 	{
-		runTimes[index++] = common::getDurationTimeUs(taskTimes.startTimePoint, taskTimes.finishTimePoint);
+		runTimes[index++] = common::getDurationTime<Microseconds>(taskTimes.startTimePoint, taskTimes.finishTimePoint);
 	}
 	
 	return getMetric(runTimes, metricType);
@@ -132,7 +144,7 @@ std::optional<Microseconds> Profiler::getQueuedMetric(ProfilingMetric metricType
 	uint16_t index{ 0 };
 	for (auto [_, taskTimes] : m_timeStampsMap)
 	{
-		runTimes[index++] = common::getDurationTimeUs(taskTimes.queuedTimePoint, taskTimes.startTimePoint);
+		runTimes[index++] = common::getDurationTime<Microseconds>(taskTimes.queuedTimePoint, taskTimes.startTimePoint);
 	}
 
 	return getMetric(runTimes, metricType);

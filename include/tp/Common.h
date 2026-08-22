@@ -12,8 +12,11 @@ namespace common
 	using Milliseconds = std::chrono::milliseconds;
 	using HighResClock = std::chrono::high_resolution_clock;
 
-	inline Microseconds getDurationTimeUs(TimePoint beginTime, TimePoint endTime)
+	using optMicroseconds = std::optional<Microseconds>;
+
+	template <typename TimeUnit>
+	inline TimeUnit getDurationTime(TimePoint beginTime, TimePoint endTime)
 	{
-		return std::chrono::duration_cast<Microseconds>(endTime - beginTime);
+		return std::chrono::duration_cast<TimeUnit>(endTime - beginTime);
 	}
 }
