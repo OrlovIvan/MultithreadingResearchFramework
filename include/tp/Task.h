@@ -27,15 +27,14 @@ namespace tpool
 	{
 	public:
 		Task(std::function<void()> function, uint8_t priority = 0, std::string description = "");
-
 		Task(const Task&) = default;
 		Task(Task&&) = default;
 		Task& operator=(const Task&) = default;
 		Task& operator=(Task&&) = default;
 
-		const TaskState getState() const	{ return m_state; }
-		const uint8_t	getPriority() const { return m_priority; }
-		const TaskID	getTaskId() const	{ return m_taskId; }
+		const TaskState		getState() const	{ return m_state; }
+		const uint8_t		getPriority() const { return m_priority; }
+		const TaskID		getTaskId() const	{ return m_taskId; }
 		const std::string	getDescription() const { return m_description; }
 
 		void operator()()

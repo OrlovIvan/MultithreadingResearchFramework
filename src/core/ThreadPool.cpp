@@ -38,6 +38,7 @@ namespace tpool
 
 		if (m_taskQueue->push(std::move(Task(task))))
 			return taskId;
+			//return task.getTaskId();
 
 		return 0;
 	}
@@ -61,6 +62,7 @@ namespace tpool
 			break;
 		case ShutdownWaitPolicy::WaitForEmptyQueue:
 		{
+			pushToLog("WaitForEmptyQueue shutdown requested");
 			while (!m_taskQueue->empty())
 			{
 				std::this_thread::sleep_for(Milliseconds(500));
@@ -69,6 +71,10 @@ namespace tpool
 			break;
 		case ShutdownWaitPolicy::WaitTimeout:
 		{
+			std::ostringstream s;
+			s << "WaitTimeout shutdown requested. Timeout: " << timeoutMs << std::endl;
+			pushToLog(s.str());
+
 			TimePoint waitStart = HighResClock::now();
 			while (getDurationTime<Milliseconds>(waitStart, HighResClock::now()) < timeoutMs)
 			{
@@ -94,7 +100,7 @@ namespace tpool
 		}
 #ifdef _DEBUG
 		std::ostringstream s;
-		s << "Queue size(): " << m_taskQueue->getSize() << std::endl;
+		s << "Queue size(): " << m_taskQueue->size() << std::endl;
 		pushToLog(s.str());
 #endif
 

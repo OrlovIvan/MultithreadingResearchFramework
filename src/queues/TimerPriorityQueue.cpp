@@ -6,8 +6,6 @@ using namespace common;
 TimerPriorityQueue::TimerPriorityQueue(Milliseconds priorityOneMaxQueueTimeMs, TimerPriorityQueuedTimeLaw queueTimeLaw, PolynomeCoefficients coefs)
 	: m_priorityOneQueueTime(priorityOneMaxQueueTimeMs), m_queuedTimeLaw(queueTimeLaw), m_polynomialCoefficients(coefs)
 {
-	// add the first queue for priority = 0
-	m_priorityQueues.push_back(TaskQueue());
 }
 
 bool TimerPriorityQueue::push(Task&& task)
@@ -15,7 +13,7 @@ bool TimerPriorityQueue::push(Task&& task)
 	auto taskPriority = task.getPriority();
 
 	// if there is no queue for this priority, we need to add all missing queues before this priority and for it
-	if (taskPriority > m_priorityQueues.size())
+	if (taskPriority + 1 > m_priorityQueues.size())
 	{
 		for (auto i = m_priorityQueues.size(); i <= taskPriority;++i)
 		{
@@ -67,9 +65,17 @@ size_t TimerPriorityQueue::size() const
 	size_t queuesSize{};
 	for (unsigned i = 0; i < m_priorityQueues.size();++i)
 	{
-		queuesSize += m_priorityQueues[i].size();
+		//queuesSize += m_priorityQueues[i].size();
+		queuesSize += size(i);
 	}
 	return queuesSize;
+}
+
+size_t TimerPriorityQueue::size(uint8_t priority) const
+{
+	if (priority > m_priorityQueues.size())
+		return -1;
+	return m_priorityQueues[priority].size();
 }
 
 void TimerPriorityQueue::reprioritizeTasks()

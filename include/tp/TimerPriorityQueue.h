@@ -28,7 +28,9 @@ namespace tpool
 		std::optional<Task> pop();
 		bool empty() const;
 		size_t size() const;
+		size_t size(uint8_t priority) const;
 		common::Milliseconds getPriorityOneQueueTimeMs() const { return m_priorityOneQueueTime;	}
+		TimerPriorityQueuedTimeLaw getPriorityTimeLaw() const { return m_queuedTimeLaw; }
 
 	private:
 		void reprioritizeTasks();

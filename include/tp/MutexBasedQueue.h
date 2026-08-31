@@ -14,7 +14,7 @@ namespace tpool
 
 		virtual bool push(Task&&) = 0;
 		virtual std::optional<Task> pop() = 0;
-		virtual size_t getSize() const = 0;
+		virtual size_t size() const = 0;
 		virtual bool empty() = 0;
 		bool erase(TaskID id) override
 		{
@@ -43,7 +43,7 @@ namespace tpool
 			std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			if (auto iter = m_taskState.find(taskId); iter != m_taskState.end())
 			{
-				m_taskState[taskId] = state;
+				iter->second = state;
 				return true;
 			}
 			return false;

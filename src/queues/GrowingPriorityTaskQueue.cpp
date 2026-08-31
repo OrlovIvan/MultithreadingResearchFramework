@@ -36,7 +36,7 @@ std::optional<Task> GrowingPriorityTaskQueue::pop()
 bool GrowingPriorityTaskQueue::erase(TaskID id)
 {
 	//TODO: erase task directly from the queue
-	return true;
+	return MutexBasedQueue::erase(id); // make this task a Cancelled state to prevent running
 }
 
 bool GrowingPriorityTaskQueue::empty()

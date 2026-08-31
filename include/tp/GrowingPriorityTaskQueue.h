@@ -20,9 +20,11 @@ namespace tpool
 		bool push(Task&&) override;
 		std::optional<Task> pop() override;
 		bool erase(TaskID id) override;
-		size_t getSize() const override { return m_taskQueue.size(); }
+		size_t size() const override { return m_taskQueue.size(); }
+		size_t size(uint8_t priority) const { return m_taskQueue.size(priority); }
 		common::Milliseconds getPriorityOneQueueTimeMs() const { return m_taskQueue.getPriorityOneQueueTimeMs(); }
 		bool empty() override;
+		TimerPriorityQueuedTimeLaw getPriorityTimeLaw() const {	return m_taskQueue.getPriorityTimeLaw(); }
 
 	private:
 		GrowingPriorityTaskQueue() = delete;

@@ -1,5 +1,4 @@
 #pragma once
-
 #include "BaseTaskQueue.h"
 #include "TimerPriorityQueue.h"
 

@@ -47,7 +47,7 @@ namespace tpool
 			size_t getThreadsCount() const { return m_threads.size(); }
 			const ThreadPoolSettings getSettings() const { return m_settings; }
 			const TaskQueueType getQueueType() const;
-			const size_t getQueueSize() const { return m_taskQueue->getSize(); }
+			const size_t getQueueSize() const { return m_taskQueue->size(); }
 
 			TaskID submit(Task& task);
 			void startThreads();

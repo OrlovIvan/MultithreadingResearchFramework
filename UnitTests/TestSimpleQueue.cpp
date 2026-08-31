@@ -17,10 +17,10 @@ TEST(TestSimpleQueue, TestTaskDescription)
 	Task task(funcObj);
 	TaskID id = task.getTaskId();
 
-	EXPECT_EQ(queue->getSize(), 0);
+	EXPECT_EQ(queue->size(), 0);
 
 	queue->push(std::move(task));
-	EXPECT_EQ(queue->getSize(), 1);
+	EXPECT_EQ(queue->size(), 1);
 
 	auto opTask = queue->pop();
 	EXPECT_TRUE(opTask.has_value());
@@ -33,7 +33,7 @@ TEST(TestSimpleQueue, TestTaskDescription)
 	Task task1(funcObj);
 	TaskID id1 = task1.getTaskId();
 	queue->push(std::move(task1));
-	EXPECT_EQ(queue->getSize(), 1);
+	EXPECT_EQ(queue->size(), 1);
 	queue->erase(id1);
 	
 	EXPECT_EQ(queue->getTaskState(id1), TaskState::Cancelled);

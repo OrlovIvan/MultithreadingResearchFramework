@@ -39,7 +39,7 @@ bool SimplePriorityTaskQueue::erase(TaskID id)
 {
 	// std::priority_queue doesn't support find() and popping from the middle
 	// A task to be erased will be marked as cancelled and will not be executed
-	return MutexBasedQueue::erase(id); // make this task a new state
+	return MutexBasedQueue::erase(id); // make this task a Cancelled state to prevent running
 }
 
 bool SimplePriorityTaskQueue::empty()
