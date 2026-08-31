@@ -30,15 +30,17 @@ namespace tpool
 
 	TaskID ThreadPool::submit(Task& task)
 	{
-		TaskID taskId{ m_taskIdGenerator->instance()->getId() };
-		task.setTaskId(taskId, {});
+		// copied task must not have the same ID
+		if (task.isCopied())
+		{
+			task.setTaskId(m_taskIdGenerator->instance()->getId(), {});
+		}
 
 		if (m_poolProfiler.getState() == ProfilerState::Activated)
 			task.setProfilerPtr(&m_poolProfiler, {});
 
 		if (m_taskQueue->push(std::move(Task(task))))
-			return taskId;
-			//return task.getTaskId();
+			return task.getTaskId();
 
 		return 0;
 	}
@@ -193,15 +195,15 @@ namespace tpool
 	}
 
 	void ThreadPool::pushToLog(const Task& task)
-	{
-		std::lock_guard<std::mutex> lock(m_logMutex);
-		
+	{	
 		if (m_poolProfiler.getState() == ProfilerState::Deactivated)
 		{
 			return;
 		}
 		else
 		{
+			std::lock_guard<std::mutex> lock(m_logMutex);
+
 			TaskID id = task.getTaskId();
 			m_stream << "Task: " << id;
 			if (std::string desc = task.getDescription(); !desc.empty())
@@ -233,9 +235,9 @@ namespace tpool
 				m_stream << ".\t Ran for: " << runTime.value();
 			else
 				m_stream << ".\t No RunTime ";
-		}
 
-		m_stream << std::endl;
+			m_stream << std::endl;
+		}
 	}
 
 	std::string ThreadPool::getLog()

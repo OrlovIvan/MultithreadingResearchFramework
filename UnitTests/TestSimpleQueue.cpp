@@ -42,7 +42,7 @@ TEST(TestSimpleQueue, TestTaskDescription)
 	EXPECT_TRUE(opTask1.has_value());
 	if (opTask1.has_value())
 	{
-		EXPECT_EQ(opTask1.value().getTaskId(), id);
+		EXPECT_EQ(opTask1.value().getTaskId(), id1);
 		EXPECT_EQ(opTask1.value().getState(), TaskState::Cancelled);
 	}
 }
