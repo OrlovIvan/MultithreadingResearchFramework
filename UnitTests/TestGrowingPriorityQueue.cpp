@@ -58,9 +58,10 @@ TEST(TestTimerPriorityQueue, testQueueCreation)
 
 TEST(TestTimerPriorityQueue, testQueueFunctions)
 {
-	TimerPriorityQueue queue(Milliseconds(10), TimerPriorityQueuedTimeLaw::Quadratic);
+	Milliseconds maxQueuedTime(200);
+	TimerPriorityQueue queue(maxQueuedTime, TimerPriorityQueuedTimeLaw::Quadratic);
 	EXPECT_TRUE(queue.empty());
-	EXPECT_EQ(queue.getPriorityOneQueueTimeMs(), Milliseconds(10));
+	EXPECT_EQ(queue.getPriorityOneQueueTimeMs(), maxQueuedTime);
 	EXPECT_EQ(queue.getPriorityTimeLaw(), TimerPriorityQueuedTimeLaw::Quadratic);
 
 	const size_t taskCount = 10;
@@ -99,8 +100,8 @@ TEST(TestTimerPriorityQueue, testQueueFunctions)
 	EXPECT_EQ(queue.size(1), 1);
 	EXPECT_EQ(queue.size(2), 1);
 
-	// wait for 10 ms to let taskPrio1 reach its maximum queued time and be moved to priority 0 queue after popping operation
-	std::this_thread::sleep_for(Milliseconds(10));
+	// wait for 200 ms to let taskPrio1 reach its maximum queued time and be moved to priority 0 queue after popping operation
+	std::this_thread::sleep_for(Milliseconds(200));
 	auto opPoppedTask2 = queue.pop();
 	EXPECT_TRUE(opPoppedTask2.has_value());
 	EXPECT_EQ(opPoppedTask2.value().getPriority(), 0);
@@ -119,8 +120,8 @@ TEST(TestTimerPriorityQueue, testQueueFunctions)
 	EXPECT_EQ(queue.size(1), 0);
 	EXPECT_EQ(queue.size(2), 1);
 
-	// wait for 30 ms to let taskPrio1 reach its maximum queued time and be moved to priority 0 queue after popping operation
-	std::this_thread::sleep_for(Milliseconds(30));
+	// wait for 800 ms to let taskPrio1 reach its maximum queued time and be moved to priority 0 queue after popping operation
+	std::this_thread::sleep_for(Milliseconds(800));
 	auto opPoppedTask4 = queue.pop();
 	EXPECT_TRUE(opPoppedTask4.has_value());
 	EXPECT_EQ(opPoppedTask4.value().getPriority(), 0);
