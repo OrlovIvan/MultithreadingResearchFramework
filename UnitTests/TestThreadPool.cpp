@@ -268,9 +268,10 @@ TEST(TestThreadPool, CPUThreadAffinity)
 
 	{
 		SCOPED_TRACE("Creating ThreadPool with threads affinity. Expect affinity setting error");
+		std::cout << "Error is expected here: " << std::endl;
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 10,.startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 		pool.shutdown();
 		std::string log = pool.getLog();
-		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores"), std::string::npos);
+		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores"), std::string::npos);
 	}
 }

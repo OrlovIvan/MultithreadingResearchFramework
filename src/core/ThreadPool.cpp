@@ -8,9 +8,17 @@ using namespace common;
 
 namespace tpool
 {
+	const std::string threadNumError = "Number of working threads can't be 0";
+
 	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings), m_poolProfiler(settings.profilerState, {})
 	{	
 		pushToLog(getCPUAndMemoryInfo());
+		if (settings.threadCount == 0)
+		{
+			std::cout << "Error: " << threadNumError << std::endl;
+			pushToLog(threadNumError);
+		}
+
 		createQueue(m_taskQueue, settings.queueSettings);
 
 		for (size_t i = 0;i < settings.threadCount; ++i)
@@ -114,7 +122,7 @@ namespace tpool
 		using namespace std::chrono_literals;
 		if (m_settings.affinity == ThreadsAffinity::Affinity)
 		{
-			if (m_threads.size() == std::thread::hardware_concurrency())
+			if (m_threads.size() <= std::thread::hardware_concurrency())
 			{
 				for (unsigned int i = 0; i < m_threads.size(); ++i)
 				{
@@ -131,9 +139,9 @@ namespace tpool
 			}
 			else
 			{
-				pushToLog("Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores");
+				pushToLog("Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores");
 #ifdef _DEBUG
-				std::cerr << "Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores" << std::endl;
+				std::cerr << "Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores" << std::endl;
 #endif
 				return false;
 			}
