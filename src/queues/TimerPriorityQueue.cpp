@@ -88,8 +88,8 @@ void TimerPriorityQueue::reprioritizeTasks()
 			size_t queueSize = m_priorityQueues[priority].size();
 			for (int qIndex = 0;qIndex < queueSize;++qIndex)
 			{
-				Task task{ m_priorityQueues[qIndex].front() };
-				m_priorityQueues[qIndex].pop();
+				Task task{ m_priorityQueues[priority].front() };
+				m_priorityQueues[priority].pop();
 				auto delay = common::getDurationTime<Milliseconds>(m_taskQueuedTimes[task.getTaskId()], currentTimePoint);
 				if (delay > getMaxQueueTime(priority))
 				{

@@ -129,27 +129,38 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 			return;
 		};
 	Task task1(funcObj);
-	EXPECT_EQ(task1.getTaskId(), 0);
-
-	Task task2(funcObj);
-	EXPECT_EQ(task2.getTaskId(), 0);
+	Task task1copy(task1);
+	EXPECT_EQ(task1copy.getTaskId(), task1.getTaskId());
 
 	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 
+	// here we expect the same ID returned and existing in task1
 	auto task1Id = pool.submit(task1);
-	EXPECT_FALSE(task1Id == 0);
-	EXPECT_FALSE(task1.getTaskId() == 0);
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Queued));
+	{
+		SCOPED_TRACE("Checking a task will have the same ID after submitting");
+		EXPECT_NE(task1Id, 0);
+		EXPECT_EQ(task1.getTaskId(), task1Id);
+		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Queued));
+	}
 
-	auto task2Id = pool.submit(task2);
-	EXPECT_FALSE(task2Id == 0);
-	EXPECT_FALSE(task2.getTaskId() == 0);
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2Id)), tpool::getStateName(TaskState::Queued));
+	// here we expect a returned ID after submit will be different from the initial one
+	auto id1Copy = task1copy.getTaskId();
+	auto task1CopyId = pool.submit(task1copy);
+	{
+		SCOPED_TRACE("Checking a task copy will have a different ID after submitting");
+		EXPECT_NE(task1CopyId, 0);
+		EXPECT_NE(task1copy.getTaskId(), id1Copy);
+		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1CopyId)), tpool::getStateName(TaskState::Queued));
+	}
 
 	pool.startThreads();
-	std::this_thread::sleep_for(Milliseconds(50));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Running));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2Id)), tpool::getStateName(TaskState::Running));
+	{
+		SCOPED_TRACE("Checking tasks state after running");
+
+		std::this_thread::sleep_for(Milliseconds(50));
+		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Running));
+		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1CopyId)), tpool::getStateName(TaskState::Running));
+	}
 }
 
 TEST(TestThreadPool, TestTaskFinishedAndFailed)
@@ -257,9 +268,10 @@ TEST(TestThreadPool, CPUThreadAffinity)
 
 	{
 		SCOPED_TRACE("Creating ThreadPool with threads affinity. Expect affinity setting error");
+		std::cout << "Error is expected here: " << std::endl;
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 10,.startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 		pool.shutdown();
 		std::string log = pool.getLog();
-		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads not equal to number of CPU cores"), std::string::npos);
+		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores"), std::string::npos);
 	}
 }

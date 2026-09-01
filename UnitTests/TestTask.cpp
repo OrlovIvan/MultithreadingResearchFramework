@@ -61,5 +61,5 @@ TEST(TestTask, TestTaskId)
 {
 	auto funcObj = [&]() {return;};
 	Task task(funcObj);
-	EXPECT_EQ(task.getTaskId(), 0);
+	EXPECT_NE(task.getTaskId(), 0);
 }

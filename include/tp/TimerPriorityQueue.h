@@ -8,9 +8,9 @@ namespace tpool
 {
 	enum TimerPriorityQueuedTimeLaw
 	{
-		Linear,
-		Quadratic,
-		Custom
+		Linear,		// a*x, where a - constant time (priorityOneMaxQueueTimeMs, ms), x - priority level (>0)
+		Quadratic,	// a*x^2, where a - constant time (priorityOneMaxQueueTimeMs, ms), x - priority level (>0)
+		Custom		// polynomial function a*x^n + b*x^(n-1) + ... + const
 	};
 
 	using TaskQueue = std::queue<Task>;

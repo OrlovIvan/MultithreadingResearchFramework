@@ -27,7 +27,7 @@ namespace tpool
 	{
 	public:
 		Task(std::function<void()> function, uint8_t priority = 0, std::string description = "");
-		Task(const Task&) = default;
+		Task(const Task&);
 		Task(Task&&) = default;
 		Task& operator=(const Task&) = default;
 		Task& operator=(Task&&) = default;
@@ -36,6 +36,7 @@ namespace tpool
 		const uint8_t		getPriority() const { return m_priority; }
 		const TaskID		getTaskId() const	{ return m_taskId; }
 		const std::string	getDescription() const { return m_description; }
+		bool				isCopied() const	{ return m_copied; }
 
 		void operator()()
 		{
@@ -82,6 +83,7 @@ namespace tpool
 		std::string					m_error;
 		common::TimeStamp			m_createdTime;
 		profiler::Profiler*			m_profiler{nullptr};
+		bool						m_copied{false};
 	};
 
 	std::string getStateName(TaskState state);
