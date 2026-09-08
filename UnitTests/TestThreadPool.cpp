@@ -248,10 +248,10 @@ TEST(TestThreadPool, CPUThreadAffinity)
 	Task task8(proc);
 
 	{
-		SCOPED_TRACE("Creating ThreadPool with threads affinity");
+		SCOPED_TRACE("Creating ThreadPool with threads affinity 8 threads");
 		ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 
-		using namespace std::chrono_literals;
+		//using namespace std::chrono_literals;
 		pool.submit(task1);
 		pool.submit(task2);
 		pool.submit(task3);
@@ -264,6 +264,30 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		pool.shutdown();
 		std::string log = pool.getLog();
 		EXPECT_NE(log.find("CPU threads affinity set"), std::string::npos);
+	}
+
+	{
+		SCOPED_TRACE("Creating ThreadPool with threads affinity 4 threads");
+		ThreadPool pool(ThreadPoolSettings{.threadCount = 4, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
+
+		//using namespace std::chrono_literals;
+		pool.submit(task1);
+		pool.submit(task2);
+		pool.submit(task3);
+		pool.submit(task4);
+
+		pool.shutdown();
+		std::string log = pool.getLog();
+		EXPECT_NE(log.find("CPU threads affinity set"), std::string::npos);
+	}
+
+	{
+		SCOPED_TRACE("Creating ThreadPool with 0 threads");
+		ThreadPool pool(ThreadPoolSettings{ .threadCount = 0, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
+
+		pool.shutdown();
+		std::string log = pool.getLog();
+		EXPECT_NE(log.find("Error: Number of working threads can't be 0"), std::string::npos);
 	}
 
 	{

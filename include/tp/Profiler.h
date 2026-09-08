@@ -45,6 +45,13 @@ namespace profiler
 		Activated
 	};
 
+	enum LogType
+	{
+		InfoLog = 0,
+		ErrorLog,
+		CriticalError
+	};
+
 	class Profiler
 	{
 	public:
@@ -78,4 +85,5 @@ namespace profiler
 
 	std::string getProfilingMetricName(ProfilingMetric metricType);
 	std::string getCPUAndMemoryInfo();
+	std::string getLogTypeStr(LogType type);
 }

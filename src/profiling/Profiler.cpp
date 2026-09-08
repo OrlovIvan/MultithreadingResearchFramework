@@ -239,4 +239,18 @@ namespace profiler
 			return "Reading CPU and Memory error";
 		}
 	}
+
+	std::string profiler::getLogTypeStr(LogType type)
+	{
+		switch (type)
+		{
+		case LogType::CriticalError:
+			return "CriticalError: ";
+		case LogType::ErrorLog:
+			return "Error: ";
+		case LogType::InfoLog:
+			return "Info: ";
+		}
+		return "UnknownLogEntry: ";
+	}
 } // namespace profiler

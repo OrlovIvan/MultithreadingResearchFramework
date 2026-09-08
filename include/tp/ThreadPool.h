@@ -7,6 +7,7 @@
 #include <expected>
 #include "Task.h"
 #include "tp/QueueCreator.h"
+#include "tp/Logger.h"
 
 namespace tpool
 {
@@ -68,9 +69,9 @@ namespace tpool
 		private:
 			bool setThreadsAffinity();
 			void workThreadLoop(std::stop_token stopToken);
-			void pushToLog(const std::string& str);
-			void pushToLog(const std::string& str, common::TimeStamp time);
-			void pushToLog(const Task& task);
+			void pushToLog(const std::string& str, profiler::LogType type = profiler::LogType::InfoLog);
+			void pushToLog(const std::string& str, common::TimeStamp time, profiler::LogType type = profiler::LogType::InfoLog);
+			void pushToLog(const Task& task, profiler::LogType type = profiler::LogType::InfoLog);
 
 			std::vector<std::jthread>			m_threads;
 			std::mutex							m_logMutex;

@@ -1,10 +1,12 @@
 #include "tp/ThreadPool.h"
 #include "tp/Profiler.h"
+#include "tp/Logger.h"
 #include <windows.h>
 
 using namespace tpool;
 using namespace profiler;
 using namespace common;
+using namespace loggerNS;
 
 namespace tpool
 {
@@ -12,11 +14,17 @@ namespace tpool
 
 	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings), m_poolProfiler(settings.profilerState, {})
 	{	
+		if (!Logger::isLoggerInitialized())
+		{
+			std::string logName = "MRF log " + loggerNS::getTimeStamp() + ".log";
+			Logger::instance(logName);
+		}
+
 		pushToLog(getCPUAndMemoryInfo());
 		if (settings.threadCount == 0)
 		{
 			std::cout << "Error: " << threadNumError << std::endl;
-			pushToLog(threadNumError);
+			pushToLog(threadNumError, LogType::CriticalError);
 		}
 
 		createQueue(m_taskQueue, settings.queueSettings);
@@ -57,6 +65,11 @@ namespace tpool
 	{
 		pushToLog("Main thread. Time ThreadPool start: ", std::chrono::system_clock::now());
 		m_startThreads.store(true, std::memory_order_relaxed);
+
+		if (m_threads.empty())
+		{
+			pushToLog("Unable to start ThreadPool: threads number is 0", LogType::CriticalError);
+		}
 	}
 
 	void ThreadPool::shutdown(ShutdownWaitPolicy waitPolicy, Milliseconds timeoutMs)
@@ -73,6 +86,9 @@ namespace tpool
 		case ShutdownWaitPolicy::WaitForEmptyQueue:
 		{
 			pushToLog("WaitForEmptyQueue shutdown requested");
+			if (m_threads.empty())
+				break;
+
 			while (!m_taskQueue->empty())
 			{
 				std::this_thread::sleep_for(Milliseconds(500));
@@ -81,6 +97,9 @@ namespace tpool
 			break;
 		case ShutdownWaitPolicy::WaitTimeout:
 		{
+			if (m_threads.empty())
+				break;
+
 			std::ostringstream s;
 			s << "WaitTimeout shutdown requested. Timeout: " << timeoutMs << std::endl;
 			pushToLog(s.str());
@@ -119,11 +138,14 @@ namespace tpool
 
 	bool ThreadPool::setThreadsAffinity()
 	{
-		using namespace std::chrono_literals;
+		//using namespace std::chrono_literals;
 		if (m_settings.affinity == ThreadsAffinity::Affinity)
 		{
 			if (m_threads.size() <= std::thread::hardware_concurrency())
 			{
+				if (m_threads.empty())
+					return false;
+
 				for (unsigned int i = 0; i < m_threads.size(); ++i)
 				{
 					DWORD_PTR dw = SetThreadAffinityMask(m_threads[i].native_handle(), DWORD_PTR(1) << i);
@@ -139,7 +161,7 @@ namespace tpool
 			}
 			else
 			{
-				pushToLog("Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores");
+				pushToLog("Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores", LogType::ErrorLog);
 #ifdef _DEBUG
 				std::cerr << "Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores" << std::endl;
 #endif
@@ -190,19 +212,21 @@ namespace tpool
 		return m_taskQueue->erase(id);
 	}
 
-	void ThreadPool::pushToLog(const std::string& str)
+	void ThreadPool::pushToLog(const std::string& str, LogType type)
 	{
 		std::lock_guard<std::mutex> lock(m_logMutex);
+		m_stream << getLogTypeStr(type);
 		m_stream << str << std::endl;
 	}
 
-	void ThreadPool::pushToLog(const std::string& str, TimeStamp time)
+	void ThreadPool::pushToLog(const std::string& str, TimeStamp time, LogType type)
 	{
 		std::lock_guard<std::mutex> lock(m_logMutex);
+		m_stream << getLogTypeStr(type);
 		m_stream << str << " " << time << std::endl;
 	}
 
-	void ThreadPool::pushToLog(const Task& task)
+	void ThreadPool::pushToLog(const Task& task, LogType type)
 	{	
 		if (m_poolProfiler.getState() == ProfilerState::Deactivated)
 		{
@@ -211,6 +235,7 @@ namespace tpool
 		else
 		{
 			std::lock_guard<std::mutex> lock(m_logMutex);
+			m_stream << getLogTypeStr(type);
 
 			TaskID id = task.getTaskId();
 			m_stream << "Task: " << id;
