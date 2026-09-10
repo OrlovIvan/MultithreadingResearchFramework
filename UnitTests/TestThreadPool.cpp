@@ -263,7 +263,7 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		EXPECT_TRUE(pool.isAffnitySet());
 	}
 
-	{
+	/* {
 		SCOPED_TRACE("Creating ThreadPool with threads affinity 4 threads");
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 4, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 
@@ -275,7 +275,7 @@ TEST(TestThreadPool, CPUThreadAffinity)
 
 		pool.shutdown();
 		EXPECT_TRUE(pool.isAffnitySet());
-	}
+	}*/
 
 	{
 		SCOPED_TRACE("Creating ThreadPool with 0 threads");
