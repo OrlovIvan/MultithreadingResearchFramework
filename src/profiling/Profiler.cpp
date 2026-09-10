@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <iostream>
-#include <windows.h>
 #include "tp/Profiler.h"
 #include "tp/Settings.h"
 
@@ -119,15 +118,23 @@ std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
 	}
 
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
-	std::vector<Microseconds> runTimes;
-	runTimes.resize(m_timeStampsMap.size());
+	
+	return getMetric(getRunTimesSorted(), metricType);
+}
+
+std::vector<Microseconds> Profiler::getRunTimesSorted()
+{
+	if (m_timeStampsMap.size() == 0)
+		return {};
+
+	std::vector<Microseconds> runTimes(m_timeStampsMap.size());
 	uint16_t index{ 0 };
 	for (auto [_, taskTimes] : m_timeStampsMap)
 	{
 		runTimes[index++] = common::getDurationTime<Microseconds>(taskTimes.startTimePoint, taskTimes.finishTimePoint);
 	}
-	
-	return getMetric(runTimes, metricType);
+	std::sort(runTimes.begin(), runTimes.end());
+	return runTimes;
 }
 
 std::optional<Microseconds> Profiler::getQueuedMetric(ProfilingMetric metricType)
@@ -139,42 +146,119 @@ std::optional<Microseconds> Profiler::getQueuedMetric(ProfilingMetric metricType
 	}
 
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
-	std::vector<Microseconds> runTimes;
-	runTimes.resize(m_timeStampsMap.size());
+
+	return getMetric(getQueuedTimesSorted(), metricType);
+}
+
+std::vector<Microseconds> Profiler::getQueuedTimesSorted()
+{
+	if (m_timeStampsMap.size() == 0)
+		return {};
+
+	std::vector<Microseconds> runTimes(m_timeStampsMap.size());
 	uint16_t index{ 0 };
 	for (auto [_, taskTimes] : m_timeStampsMap)
 	{
 		runTimes[index++] = common::getDurationTime<Microseconds>(taskTimes.queuedTimePoint, taskTimes.startTimePoint);
 	}
-
-	return getMetric(runTimes, metricType);
+	std::sort(runTimes.begin(), runTimes.end());
+	return runTimes;
 }
 
-std::optional<Microseconds> Profiler::getMetric(std::vector<Microseconds>& runTimes, ProfilingMetric metricType)
+std::optional<Microseconds> Profiler::getMetric(const std::vector<Microseconds>& tasksTimesSorted, ProfilingMetric metricType)
 {
-	std::sort(runTimes.begin(), runTimes.end());
+	if (tasksTimesSorted.size() == 0)
+		return std::nullopt;
 
 	uint16_t metricIndex{ 0 };
 	switch (metricType)
 	{
 	case ProfilingMetric::p50:
-		metricIndex = runTimes.size() * 0.5;
+		metricIndex = tasksTimesSorted.size() * 0.5;
 		break;
 	case ProfilingMetric::p75:
-		metricIndex = runTimes.size() * 0.75;
+		metricIndex = tasksTimesSorted.size() * 0.75;
 		break;
 	case ProfilingMetric::p90:
-		metricIndex = runTimes.size() * 0.9;
+		metricIndex = tasksTimesSorted.size() * 0.9;
 		break;
 	case ProfilingMetric::p95:
-		metricIndex = runTimes.size() * 0.95;
+		metricIndex = tasksTimesSorted.size() * 0.95;
 		break;
 	case ProfilingMetric::p99:
-		metricIndex = runTimes.size() * 0.99;
+		metricIndex = tasksTimesSorted.size() * 0.99;
 		break;
+	default:
+		return std::nullopt;
 	}
 
-	return runTimes[metricIndex];
+	return tasksTimesSorted[metricIndex];
+}
+
+std::optional<MetricsVector> Profiler::getAllQueuedMetrics()
+{
+	auto queuedTimesSorted = getQueuedTimesSorted();
+	if (queuedTimesSorted.size() == 0)
+		return std::nullopt;
+	
+	return getMetricVectorFilled(queuedTimesSorted);
+}
+
+std::optional<MetricsVector> Profiler::getAllRunMetrics()
+{
+	auto runTimesSorted = getRunTimesSorted();
+	if (runTimesSorted.size() == 0)
+		return std::nullopt;
+
+	return getMetricVectorFilled(runTimesSorted);
+}
+
+// helper method to fill out vector of metrics
+MetricsVector Profiler::getMetricVectorFilled(std::vector<Microseconds> timesSorted)
+{
+	MetricsVector result;
+	for (uint8_t metric = pBegin; metric < pEnd; ++metric)
+	{
+		ProfilingMetric pMetric = static_cast<ProfilingMetric>(metric);
+		result.push_back(MetricPair(pMetric, getMetric(timesSorted, pMetric).value()));
+	}
+	return result;
+}
+
+void Profiler::printAllQueuedMetrics(std::ostringstream& metricsStream)
+{
+	auto queuedMetrics = getAllQueuedMetrics();
+	if (queuedMetrics.has_value())
+	{
+		metricsStream << std::endl << "Queued metrics:" << std::endl;
+		for (auto metric : queuedMetrics.value())
+		{
+			metricsStream << getProfilingMetricName(metric.first) << " : " << metric.second << std::endl;
+		}
+	}
+	else
+	{
+		return;
+	}
+	metricsStream << std::endl;
+}
+
+void Profiler::printAllRunMetrics(std::ostringstream& metricsStream)
+{
+	auto runMetrics = getAllRunMetrics();
+	if (runMetrics.has_value())
+	{
+		metricsStream << "Run metrics:" << std::endl;
+		for (auto metric : runMetrics.value())
+		{
+			metricsStream << getProfilingMetricName(metric.first) << " : " << metric.second << std::endl;
+		}
+	}
+	else
+	{
+		return;
+	}
+	metricsStream << std::endl;
 }
 
 namespace profiler
@@ -197,46 +281,4 @@ namespace profiler
 		return "Unknown metric name";
 	}
 
-	std::string profiler::getCPUAndMemoryInfo()
-	{
-		try
-		{
-			int CPUInfo[4] = { -1 };
-			unsigned   nExIds, i = 0;
-			char CPUBrandString[0x40];
-			// Get the information associated with each extended ID.
-			__cpuid(CPUInfo, 0x80000000);
-			nExIds = CPUInfo[0];
-			for (i = 0x80000000; i <= nExIds; ++i)
-			{
-				__cpuid(CPUInfo, i);
-				// Interpret CPU brand string
-				if (i == 0x80000002)
-					memcpy(CPUBrandString, CPUInfo, sizeof(CPUInfo));
-				else if (i == 0x80000003)
-					memcpy(CPUBrandString + 16, CPUInfo, sizeof(CPUInfo));
-				else if (i == 0x80000004)
-					memcpy(CPUBrandString + 32, CPUInfo, sizeof(CPUInfo));
-			}
-			//string includes manufacturer, model and clockspeed
-
-			std::ostringstream os;
-			os << "-----------------------" << std::endl;
-			os << "CPU Type: " << CPUBrandString << std::endl;
-			SYSTEM_INFO sysInfo;
-			GetSystemInfo(&sysInfo);
-			os << "Number of Cores: " << sysInfo.dwNumberOfProcessors << std::endl;
-
-			MEMORYSTATUSEX statex;
-			statex.dwLength = sizeof(statex);
-			GlobalMemoryStatusEx(&statex);
-			os << "Total System Memory: " << (statex.ullTotalPhys / 1024) / 1024 << "MB" << std::endl;
-			os << "-----------------------" << std::endl;
-			return os.str();
-		}
-		catch (...)
-		{
-			return "Reading CPU and Memory error";
-		}
-	}
 } // namespace profiler

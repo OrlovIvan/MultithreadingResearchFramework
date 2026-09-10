@@ -21,15 +21,15 @@ namespace profiler
 		common::TimePoint	finishTimePoint;
 	};
 
-	using TimeStampsMap = std::unordered_map<tpool::TaskID, TaskTimeStamps>;
-
 	enum ProfilingMetric
 	{
-		p50,
+		pBegin = 0,
+		p50 = pBegin,
 		p75,
 		p90,
 		p95,
-		p99
+		p99,
+		pEnd
 	};
 
 	class ProfilerKey
@@ -45,12 +45,16 @@ namespace profiler
 		Activated
 	};
 
+	using TimeStampsMap = std::unordered_map<tpool::TaskID, TaskTimeStamps>;
+	using MetricPair = std::pair<ProfilingMetric, common::Microseconds>;
+	using MetricsVector = std::vector<MetricPair>;
+
 	class Profiler
 	{
 	public:
 		Profiler(ProfilerState state, ProfilerKey key) : m_state(state) {}
 
-		void processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState);
+		void processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState); // TODO: probably worth to defend by Key class
 		void saveTaskCreatedTime(tpool::TaskID taskId, common::TimeStamp creationTime);
 
 		std::optional<common::TimeStamp> getCreationTime(tpool::TaskID taskId);
@@ -62,6 +66,10 @@ namespace profiler
 
 		std::optional<common::Microseconds> getRunMetric(ProfilingMetric metricType);
 		std::optional<common::Microseconds> getQueuedMetric(ProfilingMetric metricType);
+		std::optional<MetricsVector> getAllQueuedMetrics();
+		std::optional<MetricsVector> getAllRunMetrics();
+		void printAllQueuedMetrics(std::ostringstream& metricsStream);
+		void printAllRunMetrics(std::ostringstream& metricsStream);
 
 		ProfilerState getState() const { return m_state; }
 		
@@ -69,7 +77,10 @@ namespace profiler
 		Profiler() = delete;
 		Profiler(const Profiler&) = delete;
 		
-		std::optional<common::Microseconds> getMetric(std::vector<common::Microseconds>& runTimes, ProfilingMetric metricType);
+		std::vector<common::Microseconds> getQueuedTimesSorted();
+		std::vector<common::Microseconds> getRunTimesSorted();
+		std::optional<common::Microseconds> getMetric(const std::vector<common::Microseconds>& tasksTimesSorted, ProfilingMetric metricType);
+		MetricsVector getMetricVectorFilled(std::vector<common::Microseconds> timesSorted);
 
 		TimeStampsMap				m_timeStampsMap;
 		std::mutex					m_profilerMutex;
@@ -77,5 +88,4 @@ namespace profiler
 	};
 
 	std::string getProfilingMetricName(ProfilingMetric metricType);
-	std::string getCPUAndMemoryInfo();
 }

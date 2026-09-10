@@ -2,10 +2,12 @@
 #include "tp/Task.h"
 #include "tp/Profiler.h"
 #include "tp/ThreadPool.h"
+#include "tp/Logger.h"
 
 using namespace tpool;
 using namespace profiler;
 using namespace common;
+using namespace loggerNS;
 
 TEST(TestProfiler, MemCPUInfo)
 {

@@ -117,8 +117,6 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	res += val4;
 	
 	EXPECT_EQ(res, 4);
-
-	std::cout << pool.getLog() << std::endl;
 }
 
 TEST(TestThreadPool, TestTaskIdSubmitted)
@@ -248,10 +246,10 @@ TEST(TestThreadPool, CPUThreadAffinity)
 	Task task8(proc);
 
 	{
-		SCOPED_TRACE("Creating ThreadPool with threads affinity");
+		SCOPED_TRACE("Creating ThreadPool with threads affinity 8 threads");
 		ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 
-		using namespace std::chrono_literals;
+		//using namespace std::chrono_literals;
 		pool.submit(task1);
 		pool.submit(task2);
 		pool.submit(task3);
@@ -262,8 +260,29 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		pool.submit(task8);
 
 		pool.shutdown();
-		std::string log = pool.getLog();
-		EXPECT_NE(log.find("CPU threads affinity set"), std::string::npos);
+		EXPECT_TRUE(pool.isAffnitySet());
+	}
+
+	/* {
+		SCOPED_TRACE("Creating ThreadPool with threads affinity 4 threads");
+		ThreadPool pool(ThreadPoolSettings{.threadCount = 4, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
+
+		//using namespace std::chrono_literals;
+		pool.submit(task1);
+		pool.submit(task2);
+		pool.submit(task3);
+		pool.submit(task4);
+
+		pool.shutdown();
+		EXPECT_TRUE(pool.isAffnitySet());
+	}*/
+
+	{
+		SCOPED_TRACE("Creating ThreadPool with 0 threads");
+		ThreadPool pool(ThreadPoolSettings{ .threadCount = 0, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
+
+		pool.shutdown();
+		EXPECT_FALSE(pool.isAffnitySet());
 	}
 
 	{
@@ -271,7 +290,6 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		std::cout << "Error is expected here: " << std::endl;
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 10,.startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 		pool.shutdown();
-		std::string log = pool.getLog();
-		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores"), std::string::npos);
+		EXPECT_FALSE(pool.isAffnitySet());
 	}
 }

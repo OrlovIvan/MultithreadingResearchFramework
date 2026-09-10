@@ -7,6 +7,7 @@
 #include <expected>
 #include "Task.h"
 #include "tp/QueueCreator.h"
+#include "tp/Logger.h"
 
 namespace tpool
 {
@@ -55,7 +56,7 @@ namespace tpool
 
 			TaskState getTaskState(TaskID id);
 			bool cancelTask(TaskID id);
-			std::string getLog();
+			bool isAffnitySet() { return m_isAffinitySet; }
 
 			std::optional<common::TimeStamp> getCreationTime(TaskID id);
 			std::optional<common::TimeStamp> getStartTime(TaskID id);
@@ -68,8 +69,6 @@ namespace tpool
 		private:
 			bool setThreadsAffinity();
 			void workThreadLoop(std::stop_token stopToken);
-			void pushToLog(const std::string& str);
-			void pushToLog(const std::string& str, common::TimeStamp time);
 			void pushToLog(const Task& task);
 
 			std::vector<std::jthread>			m_threads;
@@ -82,5 +81,8 @@ namespace tpool
 
 			std::ostringstream					m_stream;
 			profiler::Profiler					m_poolProfiler;
+			bool								m_isAffinitySet{};
+			common::TimePoint					m_startTimePoint;
+			common::TimePoint					m_shutdownTimePoint;
 	};
 }
