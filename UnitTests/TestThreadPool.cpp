@@ -117,8 +117,6 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 	res += val4;
 	
 	EXPECT_EQ(res, 4);
-
-	std::cout << pool.getLog() << std::endl;
 }
 
 TEST(TestThreadPool, TestTaskIdSubmitted)
@@ -262,8 +260,7 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		pool.submit(task8);
 
 		pool.shutdown();
-		std::string log = pool.getLog();
-		EXPECT_NE(log.find("CPU threads affinity set"), std::string::npos);
+		EXPECT_TRUE(pool.isAffnitySet());
 	}
 
 	{
@@ -277,8 +274,7 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		pool.submit(task4);
 
 		pool.shutdown();
-		std::string log = pool.getLog();
-		EXPECT_NE(log.find("CPU threads affinity set"), std::string::npos);
+		EXPECT_TRUE(pool.isAffnitySet());
 	}
 
 	{
@@ -286,8 +282,7 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		ThreadPool pool(ThreadPoolSettings{ .threadCount = 0, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 
 		pool.shutdown();
-		std::string log = pool.getLog();
-		EXPECT_NE(log.find("Error: Number of working threads can't be 0"), std::string::npos);
+		EXPECT_FALSE(pool.isAffnitySet());
 	}
 
 	{
@@ -295,7 +290,6 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		std::cout << "Error is expected here: " << std::endl;
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 10,.startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 		pool.shutdown();
-		std::string log = pool.getLog();
-		EXPECT_NE(log.find("Error: Cannot set CPU threads affinity. Number of threads is bigger than number of CPU cores"), std::string::npos);
+		EXPECT_FALSE(pool.isAffnitySet());
 	}
 }

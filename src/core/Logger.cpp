@@ -14,11 +14,6 @@ void Logger::log(LogLevel level, const std::string& message)
         << levelToString(level) << ": " << message
         << std::endl;
 
-#ifdef _DEBUG
-    // Output to console
-    std::cout << logEntry.str();
-#endif
-
     // Output to log file
     if (logFile.is_open()) {
         logFile << logEntry.str();
@@ -39,15 +34,15 @@ inline string Logger::getTimeStampSemicolons()
 string Logger::levelToString(LogLevel level)
 {
     switch (level) {
-    case DEBUG:
+    case DEBUG_LEVEL:
         return "DEBUG";
-    case INFO:
+    case INFO_LEVEL:
         return "INFO";
-    case WARNING:
+    case WARNING_LEVEL:
         return "WARNING";
-    case ERROR:
+    case ERROR_LEVEL:
         return "ERROR";
-    case CRITICAL:
+    case CRITICAL_LEVEL:
         return "CRITICAL";
     default:
         return "UNKNOWN";

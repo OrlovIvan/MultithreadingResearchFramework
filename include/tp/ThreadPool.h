@@ -56,7 +56,7 @@ namespace tpool
 
 			TaskState getTaskState(TaskID id);
 			bool cancelTask(TaskID id);
-			std::string getLog();
+			bool isAffnitySet() { return m_isAffinitySet; }
 
 			std::optional<common::TimeStamp> getCreationTime(TaskID id);
 			std::optional<common::TimeStamp> getStartTime(TaskID id);
@@ -69,9 +69,7 @@ namespace tpool
 		private:
 			bool setThreadsAffinity();
 			void workThreadLoop(std::stop_token stopToken);
-			void pushToLog(const std::string& str, profiler::LogType type = profiler::LogType::InfoLog);
-			void pushToLog(const std::string& str, common::TimeStamp time, profiler::LogType type = profiler::LogType::InfoLog);
-			void pushToLog(const Task& task, profiler::LogType type = profiler::LogType::InfoLog);
+			void pushToLog(const Task& task);
 
 			std::vector<std::jthread>			m_threads;
 			std::mutex							m_logMutex;
@@ -83,5 +81,8 @@ namespace tpool
 
 			std::ostringstream					m_stream;
 			profiler::Profiler					m_poolProfiler;
+			bool								m_isAffinitySet{};
+			common::TimePoint					m_startTimePoint;
+			common::TimePoint					m_shutdownTimePoint;
 	};
 }

@@ -5,11 +5,17 @@
 #include <iostream>
 #include <sstream>
 #include <chrono>
+#include "Common.h"
 
 namespace loggerNS
 {
+    const std::string AppAndAuthorInfo = R"---(Multithreading Research Framework
+Author: Ivan Orlov
+Github: https://github.com/OrlovIvan
+Distributes under GNU GENERAL PUBLIC LICENSE)---";
+
     // Enum to represent log levels
-    enum LogLevel { DEBUG, INFO, WARNING, ERROR, CRITICAL };
+    enum LogLevel { DEBUG_LEVEL, INFO_LEVEL, WARNING_LEVEL, ERROR_LEVEL, CRITICAL_LEVEL };
 
     static tm getTimeInfo()
     {
@@ -25,16 +31,24 @@ namespace loggerNS
         char timestamp[20];
         strftime(timestamp, sizeof(timestamp),
             "%Y-%m-%d %H.%M.%S", &timeinfo);
-
+        
         return timestamp;
     }
 
 #define LOG(logger, level, message) (logger).log(level, message)
-#define DebugLog(message) LOG(*Logger::instance(), LogLevel::DEBUG, message)
-#define InfoLog(message) LOG(*Logger::instance(), LogLevel::INFO, message)
-#define WarningLog(message) LOG(*Logger::instance(), LogLevel::WARNING, message)
-#define ErrorLog(message) LOG(*Logger::instance(), LogLevel::ERROR, message)
-#define CriticalLog(message) LOG(*Logger::instance(), LogLevel::CRITICAL, message)
+#define DUMMY_NOLOG(logger, level, message)
+
+#define InfoLog(message) LOG(*Logger::instance(), LogLevel::INFO_LEVEL, message)
+#define WarningLog(message) LOG(*Logger::instance(), LogLevel::WARNING_LEVEL, message)
+#define ErrorLog(message) LOG(*Logger::instance(), LogLevel::ERROR_LEVEL, message)
+#define CriticalLog(message) LOG(*Logger::instance(), LogLevel::CRITICAL_LEVEL, message)
+
+// Makes DebugLog to work only under _DEBUG configuration build
+#ifdef _DEBUG
+#define DebugLog(message) LOG(*Logger::instance(), LogLevel::DEBUG_LEVEL, message)
+#else
+#define DebugLog(message) DUMMY_NOLOG(*Logger::instance(), LogLevel::DEBUG, message)
+#endif
 
     class Logger
     {
@@ -59,6 +73,16 @@ namespace loggerNS
                     throw(std::exception("Error! First Logger run must have a filename specified!"));
                 }
                 ptr = new Logger(filename);
+
+                std::ostringstream logEntry;
+                logEntry << AppAndAuthorInfo << std::endl << std::endl
+                    << "System configuration:"
+                    << common::getCPUAndMemoryInfo() << std::endl;
+
+                if (ptr->logFile.is_open()) {
+                    ptr->logFile << logEntry.str();
+                    ptr->logFile.flush(); // Ensure immediate write to file
+                }
             }
             return ptr;
         }

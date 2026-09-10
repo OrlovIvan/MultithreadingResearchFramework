@@ -19,4 +19,6 @@ namespace common
 	{
 		return std::chrono::duration_cast<TimeUnit>(endTime - beginTime);
 	}
+
+	std::string getCPUAndMemoryInfo();
 }

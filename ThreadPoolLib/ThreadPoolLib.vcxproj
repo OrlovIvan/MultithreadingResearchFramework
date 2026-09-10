@@ -146,6 +146,7 @@
     <ClInclude Include="..\include\tp\TimerPriorityQueue.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\core\Common.cpp" />
     <ClCompile Include="..\src\core\Logger.cpp" />
     <ClCompile Include="..\src\core\QueueCreator.cpp" />
     <ClCompile Include="..\src\core\Settings.cpp" />
