@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "tp/Task.h"
-#include "tp/Profiler.h"
+#include "profiler/Profiler.h"
 #include "tp/ThreadPool.h"
-#include "tp/Logger.h"
+#include "logger/Logger.h"
 
 using namespace tpool;
 using namespace profiler;

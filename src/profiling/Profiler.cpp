@@ -1,6 +1,6 @@
 #include <algorithm>
 #include <iostream>
-#include "tp/Profiler.h"
+#include "profiler/Profiler.h"
 #include "tp/Settings.h"
 
 using namespace tpool;

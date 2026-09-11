@@ -1,6 +1,6 @@
 #include "tp/ThreadPool.h"
-#include "tp/Profiler.h"
-#include "tp/Logger.h"
+#include "profiler/Profiler.h"
+#include "logger/Logger.h"
 #include <windows.h>
 
 using namespace tpool;
