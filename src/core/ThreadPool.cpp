@@ -1,12 +1,14 @@
+#include <windows.h>
 #include "tp/ThreadPool.h"
 #include "profiler/Profiler.h"
 #include "logger/Logger.h"
-#include <windows.h>
+#include "tp/Settings.h"
 
 using namespace tpool;
 using namespace profiler;
 using namespace common;
 using namespace loggerNS;
+using namespace JsonParser;
 
 namespace tpool
 {
@@ -319,6 +321,49 @@ namespace tpool
 	std::optional<Microseconds> ThreadPool::getQueuedMetric(ProfilingMetric metricType)
 	{
 		return m_poolProfiler.getQueuedMetric(metricType);
+	}
+
+	void fillThreadPoolSettings(ThreadPoolSettings& settings, const JsonValue& data)
+	{
+		auto& jsonMap = (*data.json);
+		settings.threadCount = jsonMap["ThreadCount"].int_value;
+
+		auto& jsonQueueSettings = (*jsonMap["QueueSettings"].json);
+		settings.queueSettings.queueType = (TaskQueueType)jsonQueueSettings["TaskQueueType"].int_value;
+		settings.queueSettings.priorityOneMaxQueueTimeMs = (Milliseconds)jsonQueueSettings["MaxQueueTimeMs"].int_value;
+		settings.queueSettings.queueTimeLaw = (TimerPriorityQueuedTimeLaw)jsonQueueSettings["QueueTimeLaw"].int_value;
+
+		auto& jsonPolynomeSettings = (*jsonQueueSettings["PolynomeCoefficients"].json);
+		for (uint8_t i = 1; i <= jsonPolynomeSettings.size(); ++i)
+		{
+			settings.queueSettings.customPolynomeCoefs.push_back(jsonPolynomeSettings[std::to_string(i)].double_value);
+		}
+		
+		settings.startCondition = (ThreadPoolCreationState)jsonMap["ThreadPoolCreationState"].int_value;
+		settings.profilerState = (ProfilerState)jsonMap["ProfilerState"].int_value;
+		settings.affinity = (ThreadsAffinity)(jsonMap["ThreadsAffinity"].int_value);
+	}
+
+	std::optional<ThreadPoolSettings> readSettingsFromFile(const std::string& filename)
+	{
+		if (filename.empty())
+		{
+			ErrorLog("Config file name is empty!");
+			return std::nullopt;
+		}
+
+		std::string textStr;
+		JsonParser::ReadFile(filename, textStr);
+		if (textStr.empty())
+			return std::nullopt;
+
+		auto textIter = textStr.begin();
+		JsonValue parsed = ParseJsonHelper(textStr, textIter);
+
+		ThreadPoolSettings settings;
+		fillThreadPoolSettings(settings, parsed);
+
+		return settings;
 	}
 
 }// namespace tpool

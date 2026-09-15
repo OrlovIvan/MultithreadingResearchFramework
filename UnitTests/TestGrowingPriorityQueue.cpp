@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "tp/ThreadPool.h"
 #include "tp/Task.h"
-#include "tp/Settings.h"
 #include "tp/TimerPriorityQueue.h"
 
 using namespace tpool;

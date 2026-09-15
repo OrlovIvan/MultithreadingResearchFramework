@@ -8,24 +8,25 @@
 #include "Task.h"
 #include "tp/QueueCreator.h"
 #include "logger/Logger.h"
+#include "Settings.h"
 
 namespace tpool
 {
-	enum class ThreadPoolCreationState
+	enum ThreadPoolCreationState
 	{
-		Suspended,
+		Suspended = 0,
 		Running
 	};
 
-	enum class ThreadsAffinity
+	enum ThreadsAffinity
 	{
-		NoAffinity,
+		NoAffinity = 0,
 		Affinity
 	};
 
-	enum class ShutdownWaitPolicy
+	enum ShutdownWaitPolicy
 	{
-		ImmediateStop,
+		ImmediateStop = 0,
 		WaitForEmptyQueue,
 		WaitTimeout
 	};
@@ -85,4 +86,7 @@ namespace tpool
 			common::TimePoint					m_startTimePoint;
 			common::TimePoint					m_shutdownTimePoint;
 	};
+
+	std::optional<ThreadPoolSettings> readSettingsFromFile(const std::string& filename);
+	void fillThreadPoolSettings(ThreadPoolSettings& settings, const JsonParser::JsonValue& data);
 }

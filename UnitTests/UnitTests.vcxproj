@@ -114,6 +114,7 @@
     </ClCompile>
     <ClCompile Include="TestGrowingPriorityQueue.cpp" />
     <ClCompile Include="TestProfiler.cpp" />
+    <ClCompile Include="TestSettings.cpp" />
     <ClCompile Include="TestSimpleQueue.cpp" />
     <ClCompile Include="TestTask.cpp" />
     <ClCompile Include="TestThreadPool.cpp" />

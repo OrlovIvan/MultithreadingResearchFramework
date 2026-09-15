@@ -8,7 +8,7 @@ using namespace common;
 TEST(TestTask, GlobalSettingsInit)
 {
 #ifdef _DEBUG
-	GlobalSettings::instance();
+	//GlobalSettings::instance();
 #endif
 }
 
