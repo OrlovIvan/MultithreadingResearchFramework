@@ -44,7 +44,7 @@ std::pair<std::string, JsonValue> JsonParser::RetriveKeyValuePair(
     assert(it != text.end());
 
     // ignore white spaces & line breaks
-    while (*it == ' ' || *it == '\n') {
+    while (*it == ' ' || *it == '\n' || *it == '\t') {
         it++;
     }
 
@@ -64,7 +64,7 @@ std::pair<std::string, JsonValue> JsonParser::RetriveKeyValuePair(
     }
 
     // now we need to have its corresponding value
-    while (*it == ' ' || *it == '\n') {
+    while (*it == ' ' || *it == '\n' || *it == '\t') {
         it++;
     }
 
@@ -99,7 +99,7 @@ JsonValue JsonParser::ParseJsonHelper(const std::string& text, text_it& it) {
         const auto [key, value] = RetriveKeyValuePair(text, it);
         (*json_map)[key] = value;
 
-        while (*it == ' ' || *it == '\n') {
+        while (*it == ' ' || *it == '\n' || *it == '\t') {
             it++;
         }
     } while (*it != '}');
