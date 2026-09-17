@@ -349,13 +349,17 @@ namespace tpool
 		if (filename.empty())
 		{
 			ErrorLog("Config file name is empty!");
+			std::cout << "Config file name is empty!" << std::endl;
 			return std::nullopt;
 		}
 
 		std::string textStr;
 		JsonParser::ReadFile(filename, textStr);
 		if (textStr.empty())
+		{
+			std::cout << "Reading file " << filename << " error!" << std::endl;
 			return std::nullopt;
+		}
 
 		auto textIter = textStr.begin();
 		JsonValue parsed = ParseJsonHelper(textStr, textIter);

@@ -3,8 +3,11 @@
 #include <fstream> // for std::ifstream
 #include <cassert> // for assert()
 #include <cctype> // for isdigit()
+#include <iostream>
+#include "logger/Logger.h"
 
 using namespace JsonParser;
+using namespace loggerNS;
 
 JsonValue JsonParser::ParseJson(const std::string& filepath) {
     // 1. read the text data from the given file
@@ -19,6 +22,12 @@ JsonValue JsonParser::ParseJson(const std::string& filepath) {
 void JsonParser::ReadFile(const std::string& filepath, std::string& output) {
     std::ifstream file(filepath);
     std::string line;
+
+    if (!file.is_open())
+    {
+        ErrorLog("Config file opening error");
+        std::cout << "Config file opening error" << std::endl;
+    }
 
     while (std::getline(file, line)) {
         output.append(line); // append() copies the argument passed as a reference(&std::string)
