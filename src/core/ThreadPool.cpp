@@ -3,6 +3,7 @@
 #include "profiler/Profiler.h"
 #include "logger/Logger.h"
 #include "tp/Settings.h"
+#include <filesystem>
 
 using namespace tpool;
 using namespace profiler;
@@ -346,6 +347,14 @@ namespace tpool
 
 	std::optional<ThreadPoolSettings> readSettingsFromFile(const std::string& filename)
 	{
+		std::filesystem::path cwd = std::filesystem::current_path() / filename;
+		std::cout << "Reading file from: " << cwd << std::endl;
+		std::ifstream file(cwd);
+		if (!file.is_open())
+		{
+			std::cout << "Test reading file error!" << std::endl;
+		}
+		
 		if (filename.empty())
 		{
 			ErrorLog("Config file name is empty!");
