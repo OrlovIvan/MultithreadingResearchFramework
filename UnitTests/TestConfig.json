@@ -1,0 +1,16 @@
+{
+"ThreadCount": 8,
+"QueueSettings": {
+	"TaskQueueType": 1,
+	"MaxQueueTimeMs":50,
+	"QueueTimeLaw":0,
+	"PolynomeCoefficients": {
+	"1":1.1,
+	"2":2.2,
+	"3":3.3
+	},
+},
+"ThreadPoolCreationState": 1,
+"ProfilerState":0,
+"ThreadsAffinity":0
+}

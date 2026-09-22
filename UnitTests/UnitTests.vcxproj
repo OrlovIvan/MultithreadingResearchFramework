@@ -66,6 +66,9 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
     </Link>
+    <PreBuildEvent>
+      <Command>copy $(SolutionDir)UnitTests\TestConfig.json $(OutDir)</Command>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -101,6 +104,9 @@
       <OptimizeReferences>true</OptimizeReferences>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
     </Link>
+    <PreBuildEvent>
+      <Command>copy $(SolutionDir)UnitTests\TestConfig.json $(OutDir)</Command>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -114,6 +120,7 @@
     </ClCompile>
     <ClCompile Include="TestGrowingPriorityQueue.cpp" />
     <ClCompile Include="TestProfiler.cpp" />
+    <ClCompile Include="TestSettings.cpp" />
     <ClCompile Include="TestSimpleQueue.cpp" />
     <ClCompile Include="TestTask.cpp" />
     <ClCompile Include="TestThreadPool.cpp" />

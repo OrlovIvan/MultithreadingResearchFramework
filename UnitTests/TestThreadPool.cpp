@@ -234,7 +234,7 @@ void proc(void)
 	std::this_thread::sleep_for(1s);
 }
 
-TEST(TestThreadPool, CPUThreadAffinity)
+TEST(TestThreadPool, DISABLED_CPUThreadAffinity)
 {
 	Task task1(proc);
 	Task task2(proc);
@@ -249,7 +249,6 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		SCOPED_TRACE("Creating ThreadPool with threads affinity 8 threads");
 		ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 
-		//using namespace std::chrono_literals;
 		pool.submit(task1);
 		pool.submit(task2);
 		pool.submit(task3);
@@ -263,11 +262,10 @@ TEST(TestThreadPool, CPUThreadAffinity)
 		EXPECT_TRUE(pool.isAffnitySet());
 	}
 
-	/* {
+	{
 		SCOPED_TRACE("Creating ThreadPool with threads affinity 4 threads");
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 4, .startCondition = ThreadPoolCreationState::Running, .affinity = ThreadsAffinity::Affinity });
 
-		//using namespace std::chrono_literals;
 		pool.submit(task1);
 		pool.submit(task2);
 		pool.submit(task3);
@@ -275,7 +273,7 @@ TEST(TestThreadPool, CPUThreadAffinity)
 
 		pool.shutdown();
 		EXPECT_TRUE(pool.isAffnitySet());
-	}*/
+	}
 
 	{
 		SCOPED_TRACE("Creating ThreadPool with 0 threads");

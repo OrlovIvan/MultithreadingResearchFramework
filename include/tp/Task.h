@@ -4,7 +4,7 @@
 #include <sstream>
 #include "tp/CommonTaskStructs.h"
 #include "TaskIDGenerator.h"
-#include "Profiler.h"
+#include "profiler/Profiler.h"
 
 namespace tpool
 {
