@@ -347,7 +347,7 @@ namespace tpool
 
 	std::optional<ThreadPoolSettings> readSettingsFromFile(const std::string& filename)
 	{
-		std::filesystem::path cwd = std::filesystem::current_path() / filename;
+		std::filesystem::path cwd = "D:\\a\\MultithreadingResearchFramework\\MultithreadingResearchFramework\\x64\\Release\\" + filename;
 		std::cout << "Reading file from: " << cwd << std::endl;
 		std::ifstream file(cwd);
 		if (!file.is_open())
