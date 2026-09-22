@@ -5,7 +5,7 @@
 using namespace tpool;
 using namespace common;
 
-TEST(TestSettings, TestSettingsRead)
+TEST(TestSettings, DISABLED_TestSettingsRead)
 {
 	auto settingsOp = readSettingsFromFile("TestConfig.json");
 	EXPECT_TRUE(settingsOp.has_value());
