@@ -49,11 +49,13 @@ JsonValue JsonParser::ParsePrimitive(const std::string& text, text_it start, tex
 std::pair<std::string, JsonValue> JsonParser::RetriveKeyValuePair(
     const std::string& text,
     text_it& it
-) {
+)
+{
     assert(it != text.end());
 
     // ignore white spaces & line breaks
-    while (*it == ' ' || *it == '\n' || *it == '\t') {
+    while (*it == ' ' || *it == '\n' || *it == '\t')
+    {
         it++;
     }
 
@@ -61,37 +63,45 @@ std::pair<std::string, JsonValue> JsonParser::RetriveKeyValuePair(
     std::string key;
     JsonValue value;
     // if hit a double quote for the first time, it is a key
-    if (*it == '\"') {
+    if (*it == '\"')
+    {
         curr_it = ++it;
-        while (*it != '\"') {
+        while (*it != '\"')
+        {
             it++;
         }
 
         key = text.substr(curr_it - text.begin(), it - curr_it);
-        assert(*(++it) == ':'); // assert that we are parsing the key string
+        it++;
+        assert(*it == ':'); // assert that we are parsing the key string
         it++;
     }
 
     // now we need to have its corresponding value
-    while (*it == ' ' || *it == '\n' || *it == '\t') {
+    while (*it == ' ' || *it == '\n' || *it == '\t')
+    {
         it++;
     }
 
-    if (*it == '{') {
+    if (*it == '{')
+    {
         // another json format
         value = ParseJsonHelper(text, it);
     }
-    else {
+    else
+    {
         // primitive value(double or int)
         curr_it = it;
-        while (isdigit(*it) || *it == '.') {
+        while (isdigit(*it) || *it == '.')
+        {
             it++;
         }
         value = ParsePrimitive(text, curr_it, it);
     }
 
     // after parsing the value, check whether the current iterator points to a comma
-    if (*it == ',') {
+    if (*it == ',')
+    {
         it++;
     }
 
