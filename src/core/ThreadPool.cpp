@@ -34,8 +34,9 @@ namespace tpool
 
 		for (size_t i = 0;i < settings.threadCount; ++i)
 		{
-			m_threads.emplace_back(&ThreadPool::workThreadLoop, this, m_stopSource.get_token());
+			m_workers.emplace_back(std::move(new Worker(&ThreadPool::workThreadLoop, this, m_stopSource.get_token())));
 		}
+
 		m_isAffinitySet = setThreadsAffinity();
 
 		if (settings.startCondition == ThreadPoolCreationState::Running)
@@ -44,7 +45,7 @@ namespace tpool
 
 	ThreadPool::~ThreadPool()
 	{
-		if(!m_threads.empty())
+		if(!m_workers.empty())
 			shutdown();
 	}
 
@@ -71,9 +72,9 @@ namespace tpool
 		m_startTimePoint = HighResClock::now();
 		m_startThreads.store(true, std::memory_order_relaxed);
 
-		if (m_threads.empty())
+		if (m_workers.empty())
 		{
-			CriticalLog("Unable to start ThreadPool: threads number is 0");
+			CriticalLog("Unable to start ThreadPool: Workers number is 0");
 		}
 	}
 
@@ -91,7 +92,7 @@ namespace tpool
 		case ShutdownWaitPolicy::WaitForEmptyQueue:
 		{
 			InfoLog("WaitForEmptyQueue shutdown requested");
-			if (m_threads.empty())
+			if (m_workers.empty())
 				break;
 
 			while (!m_taskQueue->empty())
@@ -102,7 +103,7 @@ namespace tpool
 			break;
 		case ShutdownWaitPolicy::WaitTimeout:
 		{
-			if (m_threads.empty())
+			if (m_workers.empty())
 				break;
 
 			std::ostringstream s;
@@ -119,14 +120,14 @@ namespace tpool
 		}
 
 		m_stopSource.request_stop();
-		for (auto& thread : m_threads)
+		for (auto& worker : m_workers)
 		{
-			if (thread.joinable())
+			if (worker->joinable())
 			{
-				thread.join();
+				worker->join();
 			}
 		}
-		m_threads.clear();
+		m_workers.clear();
 		
 #ifdef _DEBUG
 		std::ostringstream s;
@@ -156,14 +157,14 @@ namespace tpool
 	{
 		if (m_settings.affinity == ThreadsAffinity::Affinity)
 		{
-			if (m_threads.size() <= std::thread::hardware_concurrency())
+			if (m_workers.size() <= std::thread::hardware_concurrency())
 			{
-				if (m_threads.empty())
+				if (m_workers.empty())
 					return false;
 
-				for (unsigned int i = 0; i < m_threads.size(); ++i)
+				for (unsigned int i = 0; i < m_workers.size(); ++i)
 				{
-					DWORD_PTR dw = SetThreadAffinityMask(m_threads[i].native_handle(), DWORD_PTR(1) << i);
+					DWORD_PTR dw = SetThreadAffinityMask(m_workers[i]->getThread({}).native_handle(), DWORD_PTR(1) << i);
 					
 					if (dw == 0)
 					{

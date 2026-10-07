@@ -9,9 +9,12 @@
 #include "tp/QueueCreator.h"
 #include "logger/Logger.h"
 #include "Settings.h"
+#include "tp/Worker.h"
 
 namespace tpool
 {
+	using WorkerPtr = std::unique_ptr<Worker>;
+
 	enum ThreadPoolCreationState
 	{
 		Suspended = 0,
@@ -46,7 +49,7 @@ namespace tpool
 			explicit ThreadPool(ThreadPoolSettings settings = ThreadPoolSettings());
 			~ThreadPool();
 
-			size_t getThreadsCount() const { return m_threads.size(); }
+			size_t getThreadsCount() const { return m_workers.size(); }
 			const ThreadPoolSettings getSettings() const { return m_settings; }
 			const TaskQueueType getQueueType() const;
 			const size_t getQueueSize() const { return m_taskQueue->size(); }
@@ -72,7 +75,7 @@ namespace tpool
 			void workThreadLoop(std::stop_token stopToken);
 			void pushToLog(const Task& task);
 
-			std::vector<std::jthread>			m_threads;
+			std::vector<WorkerPtr>				m_workers;
 			std::mutex							m_logMutex;
 			ThreadPoolSettings					m_settings;
 			BaseTaskQueuePtr					m_taskQueue;

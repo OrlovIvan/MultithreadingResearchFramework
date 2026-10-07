@@ -144,6 +144,7 @@
     <ClInclude Include="..\include\tp\TaskIDGenerator.h" />
     <ClInclude Include="..\include\tp\ThreadPool.h" />
     <ClInclude Include="..\include\tp\TimerPriorityQueue.h" />
+    <ClInclude Include="..\include\tp\Worker.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\core\Common.cpp" />
