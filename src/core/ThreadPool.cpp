@@ -122,10 +122,7 @@ namespace tpool
 		m_stopSource.request_stop();
 		for (auto& worker : m_workers)
 		{
-			if (worker->joinable())
-			{
-				worker->join();
-			}
+			worker->shutdown();
 		}
 		m_workers.clear();
 		

@@ -19,23 +19,27 @@ namespace tpool
 	{
 	public:
 		Worker(funcPtr funcPtr, ThreadPool* tpool, std::stop_token token);
-		Worker(Worker&& other)
+		Worker(Worker&& other) noexcept
+		{
+			m_thread = std::move(other.m_thread);
+		}
+		Worker& operator=(Worker&& other)
 		{
 			m_thread = std::move(other.m_thread);
 		}
 
-		~Worker()
-		{
-			if (m_thread.joinable())
-				m_thread.join();
-		}
+		~Worker();
 
-		bool joinable() const {	return m_thread.joinable();	}
-		void join() { m_thread.join(); }
 		std::jthread& getThread(WorkerKey key) { return m_thread; }
+		void shutdown();
 
 	private:
-		
+		Worker(const Worker& other) = delete;
+		Worker& operator=(const Worker& other) = delete;
+
+		bool joinable() const { return m_thread.joinable(); }
+		void join() { m_thread.join(); }
+
 		std::jthread m_thread;
 	};
 }
