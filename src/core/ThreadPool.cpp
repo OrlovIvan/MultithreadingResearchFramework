@@ -15,7 +15,10 @@ namespace tpool
 {
 	const std::string threadNumError = "Number of working threads can't be 0";
 
-	ThreadPool::ThreadPool(ThreadPoolSettings settings) : m_settings(settings), m_poolProfiler(settings.profilerState, {})
+	ThreadPool::ThreadPool(ThreadPoolSettings settings)
+		: m_settings(settings),
+		m_poolProfiler(settings.profilerState, {}),
+		m_taskScheduler(settings.taskSchedulingPolicy)
 	{	
 		if (!Logger::isLoggerInitialized())
 		{
@@ -31,6 +34,7 @@ namespace tpool
 		}
 
 		createQueue(m_taskQueue, settings.queueSettings);
+		m_taskScheduler.setTaskQueue(m_taskQueue);
 
 		for (size_t i = 0;i < settings.threadCount; ++i)
 		{

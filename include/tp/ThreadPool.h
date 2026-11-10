@@ -10,6 +10,7 @@
 #include "logger/Logger.h"
 #include "Settings.h"
 #include "tp/Worker.h"
+#include "tp/TaskScheduler.h"
 
 namespace tpool
 {
@@ -41,6 +42,7 @@ namespace tpool
 		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
 		profiler::ProfilerState			profilerState{ profiler::ProfilerState::Deactivated };
 		ThreadsAffinity					affinity{ ThreadsAffinity::NoAffinity };
+		TaskPushSchedulingPolicy		taskSchedulingPolicy{ TaskPushSchedulingPolicy::commonFIFO};
 	};
 
 	class ThreadPool
@@ -78,7 +80,10 @@ namespace tpool
 			std::vector<WorkerPtr>				m_workers;
 			std::mutex							m_logMutex;
 			ThreadPoolSettings					m_settings;
+
 			BaseTaskQueuePtr					m_taskQueue;
+			TaskScheduler						m_taskScheduler;
+
 			std::stop_source					m_stopSource;
 			std::atomic_bool					m_startThreads{false};
 			TaskIDGenerator*					m_taskIdGenerator{nullptr};

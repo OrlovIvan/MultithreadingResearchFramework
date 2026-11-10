@@ -4,7 +4,7 @@
 
 void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
 {
-	switch (queueSettings.queueType)
+	/*switch (queueSettings.queueType)
 	{
 	case TaskQueueType::SimplePriorityQueue:
 		ptr = std::make_unique<SimplePriorityTaskQueue>();
@@ -17,6 +17,15 @@ void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
 		break;
 	case TaskQueueType::MPMC:
 		// TODO:
+		break;
+	}*/
+	switch (queueSettings.queueType2)
+	{
+	case TaskQueueType2::LockBased:
+		ptr = std::make_shared<LockBasedQueue>(queueSettings.fifoPolicy);
+		break;
+	case TaskQueueType2::LockFree:
+		//ptr = std::make_shared<AtomicBasedQueue>(queueSettings.fifoPolicy);
 		break;
 	}
 }

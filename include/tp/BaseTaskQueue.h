@@ -6,6 +6,9 @@
 
 namespace tpool
 {
+	class BaseTaskQueue;
+	using BaseTaskQueuePtr = std::shared_ptr<BaseTaskQueue>;
+
 	enum TaskQueueType
 	{
 		Error = 0,
@@ -15,10 +18,18 @@ namespace tpool
 		MPMC
 	};
 
+	enum TaskQueueType2
+	{
+		Error = 0,
+		LockBased,
+		LockFree
+	};
+
 	class BaseTaskQueue
 	{
 	public:
-		BaseTaskQueue() = default;
+		BaseTaskQueue(FIFOPolicy policy) : m_policy(policy)
+		{}
 		virtual ~BaseTaskQueue() {};
 
 		virtual bool push(Task&&) = 0;
@@ -32,9 +43,13 @@ namespace tpool
 
 		virtual void setTaskState(Task& task, TaskState state) {}
 
+		FIFOPolicy getPolicy() const { return m_policy; }
+
 	protected:
 		bool saveTaskStateToMap(TaskID taskId, TaskState state)	{ return false;	}
 
 		TaskQueueType	m_type{ TaskQueueType::Error };
+		TaskQueueType2	m_type2{ TaskQueueType2::Error };
+		FIFOPolicy		m_policy{ FIFOPolicy::baselineFIFO };
 	};
 }

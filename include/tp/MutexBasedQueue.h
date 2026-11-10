@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BaseTaskQueue.h"
+#include "BaseFIFOBuffer.h"
 #include <optional>
 #include <mutex>
 
@@ -48,6 +49,60 @@ namespace tpool
 			}
 			return false;
 		}
+
+		std::mutex								m_queueOperationMutex;
+		std::mutex								m_taskStateMutex;
+		std::unordered_map<TaskID, TaskState>	m_taskState;
+	};
+
+	using FifoBufferPtr = std::unique_ptr<BaseFifoBuffer>;
+
+	class LockBasedQueue : public BaseTaskQueue
+	{
+	public:
+		LockBasedQueue(FIFOPolicy policy);
+		~LockBasedQueue() override {};
+
+		virtual bool push(Task&&) = 0;
+		virtual std::optional<Task> pop() = 0;
+		virtual size_t size() const = 0;
+		virtual bool empty() = 0;
+		bool erase(TaskID id) override
+		{
+			return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()
+		}
+
+		TaskState getTaskState(TaskID id) override
+		{
+			std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			auto iter = m_taskState.find(id);
+			if (iter != m_taskState.end())
+				return iter->second;
+			return TaskState::None;
+		}
+
+		void setTaskState(Task& task, TaskState state) override
+		{
+			std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			task.setTaskState(state, {});
+			m_taskState[task.getTaskId()] = state;
+		}
+
+	private:
+		LockBasedQueue() = delete;
+
+		bool saveTaskStateToMap(TaskID taskId, TaskState state)
+		{
+			std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			if (auto iter = m_taskState.find(taskId); iter != m_taskState.end())
+			{
+				iter->second = state;
+				return true;
+			}
+			return false;
+		}
+
+		FifoBufferPtr							m_fifoQueue;
 
 		std::mutex								m_queueOperationMutex;
 		std::mutex								m_taskStateMutex;

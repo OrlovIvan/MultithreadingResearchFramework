@@ -11,6 +11,7 @@ namespace tpool
 	class TaskStateKey
 	{
 		friend class MutexBasedQueue;
+		friend class LockBasedQueue;
 		friend class Task;
 	private:
 		TaskStateKey() {};
