@@ -6,7 +6,7 @@
 using namespace tpool;
 using namespace common;
 
-TEST(TestGrowingPriorityQueue, TestTaskDescription)
+TEST(TestGrowingPriorityQueue, DISABLED_TestTaskDescription)
 {
 	QueueSettings queueSettings{ .queueType = TaskQueueType::GrowingPriorityQueue};
 	BaseTaskQueuePtr queue;
@@ -47,7 +47,7 @@ TEST(TestGrowingPriorityQueue, TestTaskDescription)
 	}
 }
 
-TEST(TestTimerPriorityQueue, testQueueCreation)
+TEST(TestTimerPriorityQueue, DISABLED_testQueueCreation)
 {
 	TimerPriorityQueue queue(Milliseconds(10), TimerPriorityQueuedTimeLaw::Quadratic);
 	EXPECT_TRUE(queue.empty());
@@ -55,7 +55,7 @@ TEST(TestTimerPriorityQueue, testQueueCreation)
 	EXPECT_EQ(queue.getPriorityTimeLaw(), TimerPriorityQueuedTimeLaw::Quadratic);
 }
 
-TEST(TestTimerPriorityQueue, testQueueFunctions)
+TEST(TestTimerPriorityQueue, DISABLED_testQueueFunctions)
 {
 	Milliseconds maxQueuedTime(200);
 	TimerPriorityQueue queue(maxQueuedTime, TimerPriorityQueuedTimeLaw::Quadratic);

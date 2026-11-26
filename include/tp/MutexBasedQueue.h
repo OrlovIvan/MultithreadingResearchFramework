@@ -7,7 +7,7 @@
 
 namespace tpool
 {
-	class MutexBasedQueue : public BaseTaskQueue
+	class MutexBasedQueue : public BaseTaskQueueOld
 	{
 	public:
 		MutexBasedQueue() = default;
@@ -55,18 +55,18 @@ namespace tpool
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 
-	using FifoBufferPtr = std::unique_ptr<BaseFifoBuffer>;
+	using FifoBufferPtr = std::unique_ptr<BaseFIFOBuffer>;
 
 	class LockBasedQueue : public BaseTaskQueue
 	{
 	public:
-		LockBasedQueue(FIFOPolicy policy);
+		LockBasedQueue(common::FIFOPolicy policy);
 		~LockBasedQueue() override {};
 
-		virtual bool push(Task&&) = 0;
-		virtual std::optional<Task> pop() = 0;
-		virtual size_t size() const = 0;
-		virtual bool empty() = 0;
+		bool push(Task&&) override;
+		std::optional<Task> pop() override;
+		size_t size() const override { return m_fifoQueue->size(); }
+		bool empty() override { return m_fifoQueue->empty(); }
 		bool erase(TaskID id) override
 		{
 			return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()

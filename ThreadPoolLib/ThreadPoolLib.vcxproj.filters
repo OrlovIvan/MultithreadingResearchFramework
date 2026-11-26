@@ -72,6 +72,12 @@
     <ClInclude Include="..\include\tp\StrictFIFOBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\tp\PriorityFIFOBuffer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\common\FIFOPolicy.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\src\core\Shutdown.cpp">
@@ -122,7 +128,13 @@
     <ClCompile Include="..\src\sheduling\TaskScheduler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\include\tp\MutexBasedQueue.cpp">
+    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBuffer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOBuffer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\queues\MutexBasedQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

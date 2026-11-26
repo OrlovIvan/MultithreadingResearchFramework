@@ -1,6 +1,8 @@
 #pragma once
 
 #include <optional>
+#include "Task.h"
+#include "common/FIFOPolicy.h"
 
 namespace tpool
 {

@@ -219,6 +219,13 @@ namespace tpool
 		return TaskQueueType::Error;
 	}
 
+	const TaskQueueType2 ThreadPool::getQueueType2() const
+	{
+		if (m_taskQueue != nullptr)
+			return m_taskQueue->getQueueType2();
+		return TaskQueueType2::NoType;
+	}
+
 	TaskState ThreadPool::getTaskState(TaskID id)
 	{
 		return m_taskQueue->getTaskState(id);

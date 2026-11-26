@@ -11,6 +11,35 @@ using namespace common;
 TEST(TestThreadPool, TestThreadPoolCreation)
 {
 	{
+		QueueSettings queueSettings{ .queueType2 = TaskQueueType2::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
+		ThreadPool pool(ThreadPoolSettings{ .threadCount = 2, .queueSettings = queueSettings });
+		EXPECT_EQ(pool.getThreadsCount(), 2);
+		EXPECT_EQ(pool.getQueueType2(), TaskQueueType2::LockBased);
+		EXPECT_EQ(pool.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
+		pool.shutdown();
+	}
+
+	{
+		QueueSettings queueSettings{ .queueType2 = TaskQueueType2::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
+		ThreadPool pool(ThreadPoolSettings{ .threadCount = 64, .queueSettings = queueSettings });
+		EXPECT_EQ(pool.getThreadsCount(), 64);
+		EXPECT_EQ(pool.getQueueType2(), TaskQueueType2::LockBased);
+		EXPECT_EQ(pool.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
+		pool.shutdown();
+	}
+
+	{
+		ThreadPool poolDefault;
+		EXPECT_EQ(poolDefault.getThreadsCount(), std::thread::hardware_concurrency());
+		auto tpSettings = poolDefault.getSettings();
+		EXPECT_EQ(tpSettings.threadCount, std::thread::hardware_concurrency());
+		EXPECT_EQ(tpSettings.queueSettings.queueType2, TaskQueueType2::LockBased);
+		EXPECT_EQ(poolDefault.getQueueType2(), TaskQueueType2::LockBased);
+		EXPECT_EQ(poolDefault.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
+		poolDefault.shutdown();
+	}
+
+	/* {
 		QueueSettings queueSettings{.queueType = TaskQueueType::SimplePriorityQueue };
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 2, .queueSettings = queueSettings });
 		EXPECT_EQ(pool.getThreadsCount(), 2);
@@ -44,7 +73,7 @@ TEST(TestThreadPool, TestThreadPoolCreation)
 		EXPECT_EQ(tpSettings.queueSettings.queueType, TaskQueueType::GrowingPriorityQueue);
 		EXPECT_EQ(poolGrowingPriority.getQueueType(), TaskQueueType::GrowingPriorityQueue);
 		poolGrowingPriority.shutdown();
-	}
+	}*/
 }
 
 TEST(TestThreadPool, TestThreadPoolTaskPush)

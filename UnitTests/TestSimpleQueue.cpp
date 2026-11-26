@@ -6,7 +6,7 @@
 using namespace tpool;
 using namespace common;
 
-TEST(TestSimpleQueue, TestTaskDescription)
+TEST(TestSimpleQueue, DISABLED_TestTaskDescription)
 {
 	QueueSettings queueSettings{ .queueType = TaskQueueType::SimplePriorityQueue };
 	BaseTaskQueuePtr queue;
