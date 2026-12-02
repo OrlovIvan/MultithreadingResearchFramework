@@ -24,4 +24,20 @@ namespace tpool
 		std::queue<Task> m_taskQueue;
 	};
 
+	class BaselineFIFOPolicy : public BaseFIFOPolicy
+	{
+	public:
+		BaselineFIFOPolicy() = default;
+		~BaselineFIFOPolicy() {};
+
+		bool push(Task&&) override;
+		std::optional<Task> pop() override;
+		size_t size() const override { return m_tail - m_head; }
+		bool empty() const override { return m_tail == m_head; }
+
+	private:
+		size_t	m_head{0};	// pop from head
+		size_t	m_tail{0};	// push to tail
+	};
+
 }

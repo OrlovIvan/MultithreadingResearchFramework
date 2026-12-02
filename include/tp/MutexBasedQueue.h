@@ -55,7 +55,13 @@ namespace tpool
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 
+#define FIFOPolicyEnabled
+
+#ifdef FIFOPolicyEnabled
+	using FifoPolicyPtr = std::unique_ptr<BaseFIFOPolicy>;
+#else
 	using FifoBufferPtr = std::unique_ptr<BaseFIFOBuffer>;
+#endif
 
 	class LockBasedQueue : public BaseTaskQueue
 	{
@@ -65,8 +71,13 @@ namespace tpool
 
 		bool push(Task&&) override;
 		std::optional<Task> pop() override;
+#ifdef FIFOPolicyEnabled
+		size_t size() const override { return m_fifoPolicy->size(); }
+		bool empty() override { return m_fifoPolicy->empty(); }
+#else
 		size_t size() const override { return m_fifoQueue->size(); }
 		bool empty() override { return m_fifoQueue->empty(); }
+#endif
 		bool erase(TaskID id) override
 		{
 			return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()
@@ -102,7 +113,13 @@ namespace tpool
 			return false;
 		}
 
+#ifdef FIFOPolicyEnabled
+		FifoPolicyPtr							m_fifoPolicy;
+		TaskBuffer								m_buffer;
+		size_t									m_capacity{ 1 << 7 }; // 32 // 1 << 13 = 8192
+#else
 		FifoBufferPtr							m_fifoQueue;
+#endif
 
 		std::mutex								m_queueOperationMutex;
 		std::mutex								m_taskStateMutex;

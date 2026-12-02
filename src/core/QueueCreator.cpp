@@ -25,7 +25,7 @@ void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
 		ptr = std::make_shared<LockBasedQueue>(queueSettings.fifoPolicy);
 		break;
 	case TaskQueueType2::LockFree:
-		//ptr = std::make_shared<AtomicBasedQueue>(queueSettings.fifoPolicy);
+		//ptr = std::make_shared<LockFreeBasedQueue>(queueSettings.fifoPolicy);
 		break;
 	}
 }
