@@ -1,42 +1,56 @@
 #pragma once
 
 #include <optional>
+#include <atomic>
 #include "Task.h"
 #include "common/FIFOPolicy.h"
 
 namespace tpool
 {
 	using TaskPtr = std::unique_ptr<Task>;
+	struct TaskSlotAtomic
+	{
+		TaskPtr				m_taskPtr;
+		std::atomic<size_t>	m_seqNum;
+
+		TaskSlotAtomic() = default;
+		TaskSlotAtomic(const TaskSlotAtomic&) = delete;
+		TaskSlotAtomic& operator=(const TaskSlotAtomic&) = delete;
+
+		TaskSlotAtomic(TaskSlotAtomic&& other) noexcept
+			: m_taskPtr(std::move(other.m_taskPtr)),
+			m_seqNum(other.m_seqNum.load(std::memory_order_relaxed))
+		{
+		}
+
+		TaskSlotAtomic& operator=(TaskSlotAtomic&& other) noexcept
+		{
+			if (this != &other)
+			{
+				m_taskPtr = std::move(other.m_taskPtr);
+				m_seqNum.store(other.m_seqNum.load(std::memory_order_relaxed), std::memory_order_relaxed);
+			}
+
+			return *this;
+		}
+	};
+
 	struct TaskSlot
 	{
-		TaskPtr m_taskPtr;
-		size_t	m_seqNum{0};
+		TaskPtr		m_taskPtr;
+		size_t		m_seqNum{ 0 };
 	};
 	using TaskBuffer = std::vector<TaskSlot>;
-
-	class BaseFIFOBuffer
-	{
-	public:
-		BaseFIFOBuffer() = default;
-		~BaseFIFOBuffer() {};
-
-		virtual bool push(Task&&) = 0;
-		virtual std::optional<Task> pop() = 0;
-		virtual size_t size() const = 0;
-		virtual bool empty() = 0;
-		virtual bool erase(TaskID id) = 0;
-
-	protected:
-
-	};
+	using TaskBufferAtomic = std::vector<TaskSlotAtomic>;
 
 	class BaseFIFOPolicy
 	{
 	public:
 		BaseFIFOPolicy() = default;
-		~BaseFIFOPolicy()
+		virtual ~BaseFIFOPolicy()
 		{
 			m_bufferPtr = nullptr;
+			m_bufferPtrAtomic = nullptr;
 		};
 
 		virtual bool push(Task&&) = 0;
@@ -48,10 +62,18 @@ namespace tpool
 			m_bufferPtr = bufferPtr;
 			m_capacity = m_bufferPtr->size();
 		}
+		void setAtomicTaskBufferPtr(TaskBufferAtomic* bufferPtr)
+		{
+			m_bufferPtrAtomic = bufferPtr;
+			m_capacity = m_bufferPtrAtomic->size();
+		}
 
 	protected:
-		TaskBuffer* m_bufferPtr{};
-		size_t		m_capacity{};
+		TaskBuffer*			m_bufferPtr{};
+		TaskBufferAtomic*	m_bufferPtrAtomic{};
+		size_t				m_capacity{};
 	};
+
+	using FifoPolicyPtr = std::unique_ptr<BaseFIFOPolicy>;
 
 }

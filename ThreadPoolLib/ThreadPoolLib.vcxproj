@@ -132,7 +132,9 @@
   <ItemGroup>
     <ClInclude Include="..\include\common\Common.h" />
     <ClInclude Include="..\include\common\FIFOPolicy.h" />
+    <ClInclude Include="..\include\tp\AtomicBasedQueue.h" />
     <ClInclude Include="..\include\tp\BaseFIFOBuffer.h" />
+    <ClInclude Include="..\include\tp\BaselineFIFOBufferAtomic.h" />
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
     <ClInclude Include="..\include\tp\GrowingPriorityTaskQueue.h" />
@@ -163,8 +165,10 @@
     <ClCompile Include="..\src\core\ThreadPool.cpp" />
     <ClCompile Include="..\src\core\Worker.cpp" />
     <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBuffer.cpp" />
+    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBufferAtomic.cpp" />
     <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOBuffer.cpp" />
     <ClCompile Include="..\src\profiling\Profiler.cpp" />
+    <ClCompile Include="..\src\queues\AtomicBasedQueue.cpp" />
     <ClCompile Include="..\src\queues\GrowingPriorityTaskQueue.cpp" />
     <ClCompile Include="..\src\queues\Lock_based_mpmc.cpp" />
     <ClCompile Include="..\src\queues\MutexBasedQueue.cpp" />

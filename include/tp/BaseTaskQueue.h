@@ -46,7 +46,7 @@ namespace tpool
 	{
 		NoType = 0,
 		LockBased,
-		LockFree
+		LockFreeBased
 	};
 
 	class BaseTaskQueue
@@ -67,6 +67,7 @@ namespace tpool
 		virtual TaskState getTaskState(TaskID id) = 0; //{	return TaskState::None;	}
 
 		virtual void setTaskState(Task& task, TaskState state) {}
+		virtual void setTaskStatePtr(Task* task, TaskState state) {}
 
 		common::FIFOPolicy getPolicy() const { return m_policy; }
 

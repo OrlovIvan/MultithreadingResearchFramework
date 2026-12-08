@@ -6,7 +6,7 @@
 
 namespace tpool
 {
-	class PriorityFIFOBuffer : public BaseFIFOBuffer
+	/*class PriorityFIFOBuffer : public BaseFIFOBuffer
 	{
 	public:
 		PriorityFIFOBuffer() = default;
@@ -22,6 +22,6 @@ namespace tpool
 
 	protected:
 		std::priority_queue<Task> m_taskQueue;
-	};
+	};*/
 
 }

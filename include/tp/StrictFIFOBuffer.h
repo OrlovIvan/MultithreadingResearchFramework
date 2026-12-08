@@ -6,7 +6,7 @@
 
 namespace tpool
 {
-	class StrictFIFOBuffer : public BaseFIFOBuffer
+	/*class StrictFIFOBuffer : public BaseFIFOBuffer
 	{
 	public:
 		StrictFIFOBuffer() = default;
@@ -20,5 +20,5 @@ namespace tpool
 
 	protected:
 
-	};
+	};*/
 }

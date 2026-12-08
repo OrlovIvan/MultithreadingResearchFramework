@@ -55,14 +55,6 @@ namespace tpool
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 
-#define FIFOPolicyEnabled
-
-#ifdef FIFOPolicyEnabled
-	using FifoPolicyPtr = std::unique_ptr<BaseFIFOPolicy>;
-#else
-	using FifoBufferPtr = std::unique_ptr<BaseFIFOBuffer>;
-#endif
-
 	class LockBasedQueue : public BaseTaskQueue
 	{
 	public:
@@ -71,13 +63,9 @@ namespace tpool
 
 		bool push(Task&&) override;
 		std::optional<Task> pop() override;
-#ifdef FIFOPolicyEnabled
 		size_t size() const override { return m_fifoPolicy->size(); }
 		bool empty() override { return m_fifoPolicy->empty(); }
-#else
-		size_t size() const override { return m_fifoQueue->size(); }
-		bool empty() override { return m_fifoQueue->empty(); }
-#endif
+
 		bool erase(TaskID id) override
 		{
 			return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()
@@ -85,7 +73,7 @@ namespace tpool
 
 		TaskState getTaskState(TaskID id) override
 		{
-			std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			auto iter = m_taskState.find(id);
 			if (iter != m_taskState.end())
 				return iter->second;
@@ -94,9 +82,16 @@ namespace tpool
 
 		void setTaskState(Task& task, TaskState state) override
 		{
-			std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			task.setTaskState(state, {});
 			m_taskState[task.getTaskId()] = state;
+		}
+
+		void setTaskStatePtr(Task* task, TaskState state) override
+		{
+			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			task->setTaskState(state, {});
+			m_taskState[task->getTaskId()] = state;
 		}
 
 	private:
@@ -104,7 +99,7 @@ namespace tpool
 
 		bool saveTaskStateToMap(TaskID taskId, TaskState state)
 		{
-			std::lock_guard<std::mutex> lock(m_taskStateMutex);
+			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			if (auto iter = m_taskState.find(taskId); iter != m_taskState.end())
 			{
 				iter->second = state;
@@ -113,16 +108,12 @@ namespace tpool
 			return false;
 		}
 
-#ifdef FIFOPolicyEnabled
+		size_t									m_capacity{ 1 << 7 }; // 32 // 1 << 13 = 8192
 		FifoPolicyPtr							m_fifoPolicy;
 		TaskBuffer								m_buffer;
-		size_t									m_capacity{ 1 << 7 }; // 32 // 1 << 13 = 8192
-#else
-		FifoBufferPtr							m_fifoQueue;
-#endif
 
 		std::mutex								m_queueOperationMutex;
-		std::mutex								m_taskStateMutex;
+		//std::mutex								m_taskStateMutex;
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 }

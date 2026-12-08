@@ -2,7 +2,7 @@
 
 using namespace tpool;
 
-bool PriorityFIFOBuffer::push(Task&& task)
+/*bool PriorityFIFOBuffer::push(Task&& task)
 {
     try
     {
@@ -25,5 +25,5 @@ std::optional<Task> PriorityFIFOBuffer::pop()
         return std::optional<Task>(task);
     }
     return std::nullopt;
-}
+}*/
 

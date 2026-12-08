@@ -4,6 +4,8 @@
 
 namespace common
 {
+#define FIFOPolicyEnabled
+
 	enum FIFOPolicy
 	{
 		noPolicy = 0,

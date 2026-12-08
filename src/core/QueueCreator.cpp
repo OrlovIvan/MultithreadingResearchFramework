@@ -1,6 +1,8 @@
 #include "tp/QueueCreator.h"
-#include "tp/SimplePriorityTaskQueue.h"
-#include "tp/GrowingPriorityTaskQueue.h"
+#include "tp/MutexBasedQueue.h"
+#include "tp/AtomicBasedQueue.h"
+//#include "tp/SimplePriorityTaskQueue.h"
+//#include "tp/GrowingPriorityTaskQueue.h"
 
 void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
 {
@@ -24,8 +26,8 @@ void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
 	case TaskQueueType2::LockBased:
 		ptr = std::make_shared<LockBasedQueue>(queueSettings.fifoPolicy);
 		break;
-	case TaskQueueType2::LockFree:
-		//ptr = std::make_shared<LockFreeBasedQueue>(queueSettings.fifoPolicy);
+	case TaskQueueType2::LockFreeBased:
+		ptr = std::make_shared<LockFreeBasedQueue>(queueSettings.fifoPolicy);
 		break;
 	}
 }
