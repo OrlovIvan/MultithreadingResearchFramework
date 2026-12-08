@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BaseFIFOBuffer.h"
+#include "BaseFIFOPolicy.h"
 #include <optional>
 #include <queue>
 

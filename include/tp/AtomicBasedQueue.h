@@ -1,7 +1,6 @@
 #pragma once
 
 #include "BaseTaskQueue.h"
-#include "BaseFIFOBuffer.h"
 #include <optional>
 #include <mutex>
 
@@ -10,7 +9,7 @@ namespace tpool
 	class LockFreeBasedQueue : public BaseTaskQueue
 	{
 	public:
-		LockFreeBasedQueue(common::FIFOPolicy policy);
+		LockFreeBasedQueue(common::FIFOPolicy policy, size_t capacity);
 		~LockFreeBasedQueue() override {};
 
 		bool push(Task&&) override;
@@ -56,10 +55,7 @@ namespace tpool
 			return false;
 		}
 
-		size_t									m_capacity{ 1 << 7 }; // 32 // 1 << 13 = 8192
-		FifoPolicyPtr							m_fifoPolicy;
 		TaskBufferAtomic						m_atomicBuffer;
-
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 }

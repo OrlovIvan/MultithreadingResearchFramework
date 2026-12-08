@@ -57,6 +57,10 @@ namespace tpool
 			const TaskQueueType2 getQueueType2() const;
 			const common::FIFOPolicy getFIFOPolicy() const { return m_taskQueue->getPolicy(); }
 			const size_t getQueueSize() const { return m_taskQueue->size(); }
+#ifdef _DEBUG
+			size_t getMaxQueueSize() const { return m_taskQueue->getMaxSize(); }
+#endif
+			
 
 			TaskID submit(Task& task);
 			void startThreads();

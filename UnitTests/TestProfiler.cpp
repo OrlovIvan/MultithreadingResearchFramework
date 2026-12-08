@@ -73,7 +73,12 @@ void validateMetricsResults(ThreadPool& pool, std::vector<TaskID>& tasksIds, siz
 
 TEST(TestProfiler, TestMetrics)
 {
+	QueueSettings queueSettings{
+		.queueType2 = TaskQueueType2::LockBased,
+		.capacity = 128 };
+
 	ThreadPool pool(ThreadPoolSettings{
+		.queueSettings = queueSettings,
 		.startCondition = ThreadPoolCreationState::Suspended,
 		.profilerState = ProfilerState::Activated });
 	std::vector<TaskID> tasksIds;
@@ -86,11 +91,16 @@ TEST(TestProfiler, TestMetrics)
 	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	validateMetricsResults(pool, tasksIds, taskCount);
+#ifdef _DEBUG
+	std::cout << "Max queue size = " << pool.getMaxQueueSize() << std::endl;
+#endif
 }
 
 TEST(TestProfiler, TestMetricsAtomicQueue)
 {
-	QueueSettings queueSettings{ .queueType2 = TaskQueueType2::LockFreeBased };
+	QueueSettings queueSettings{
+		.queueType2 = TaskQueueType2::LockFreeBased,
+		.capacity = 128 };
 
 	ThreadPool pool(ThreadPoolSettings{
 		.queueSettings = queueSettings,
@@ -106,11 +116,19 @@ TEST(TestProfiler, TestMetricsAtomicQueue)
 	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	validateMetricsResults(pool, tasksIds, taskCount);
+#ifdef _DEBUG
+	std::cout << "Max queue size = " << pool.getMaxQueueSize() << std::endl;
+#endif
 }
 
 TEST(TestProfiler, TestMetricsRunningPool)
 {
+	QueueSettings queueSettings{
+		.queueType2 = TaskQueueType2::LockBased,
+		.capacity = 128 };
+
 	ThreadPool pool(ThreadPoolSettings{
+		.queueSettings = queueSettings,
 		.startCondition = ThreadPoolCreationState::Running,
 		.profilerState = ProfilerState::Activated });
 	std::vector<TaskID> tasksIds;
@@ -122,11 +140,16 @@ TEST(TestProfiler, TestMetricsRunningPool)
 	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	validateMetricsResults(pool, tasksIds, taskCount);
+#ifdef _DEBUG
+	std::cout << "Max queue size = " << pool.getMaxQueueSize() << std::endl;
+#endif
 }
 
 TEST(TestProfiler, TestMetricsRunningPoolAtomicQueue)
 {
-	QueueSettings queueSettings{ .queueType2 = TaskQueueType2::LockFreeBased };
+	QueueSettings queueSettings{ 
+		.queueType2 = TaskQueueType2::LockFreeBased,
+		.capacity = 128 };
 
 	ThreadPool pool(ThreadPoolSettings{
 		.queueSettings = queueSettings,
@@ -142,4 +165,7 @@ TEST(TestProfiler, TestMetricsRunningPoolAtomicQueue)
 	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	validateMetricsResults(pool, tasksIds, taskCount);
+#ifdef _DEBUG
+	std::cout << "Max queue size = " << pool.getMaxQueueSize() << std::endl;
+#endif
 }

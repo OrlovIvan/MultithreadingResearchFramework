@@ -133,20 +133,20 @@
     <ClInclude Include="..\include\common\Common.h" />
     <ClInclude Include="..\include\common\FIFOPolicy.h" />
     <ClInclude Include="..\include\tp\AtomicBasedQueue.h" />
-    <ClInclude Include="..\include\tp\BaseFIFOBuffer.h" />
-    <ClInclude Include="..\include\tp\BaselineFIFOBufferAtomic.h" />
+    <ClInclude Include="..\include\tp\BaseFIFOPolicy.h" />
+    <ClInclude Include="..\include\tp\BaselineFIFOPolicyAtomic.h" />
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
     <ClInclude Include="..\include\tp\GrowingPriorityTaskQueue.h" />
     <ClInclude Include="..\include\tp\Logger.h" />
     <ClInclude Include="..\include\tp\MutexBasedQueue.h" />
-    <ClInclude Include="..\include\tp\PriorityFIFOBuffer.h" />
+    <ClInclude Include="..\include\tp\PriorityFIFOPolicy.h" />
     <ClInclude Include="..\include\tp\Profiler.h" />
     <ClInclude Include="..\include\tp\QueueCreator.h" />
     <ClInclude Include="..\include\tp\Settings.h" />
-    <ClInclude Include="..\include\tp\BaselineFIFOBuffer.h" />
+    <ClInclude Include="..\include\tp\BaselineFIFOPolicy.h" />
     <ClInclude Include="..\include\tp\SimplePriorityTaskQueue.h" />
-    <ClInclude Include="..\include\tp\StrictFIFOBuffer.h" />
+    <ClInclude Include="..\include\tp\StrictFIFOPolicy.h" />
     <ClInclude Include="..\include\tp\Task.h" />
     <ClInclude Include="..\include\tp\TaskIDGenerator.h" />
     <ClInclude Include="..\include\tp\TaskScheduler.h" />
@@ -164,9 +164,9 @@
     <ClCompile Include="..\src\core\TaskIDGenerator.cpp" />
     <ClCompile Include="..\src\core\ThreadPool.cpp" />
     <ClCompile Include="..\src\core\Worker.cpp" />
-    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBuffer.cpp" />
-    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBufferAtomic.cpp" />
-    <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOBuffer.cpp" />
+    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOPolicy.cpp" />
+    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOPolicyAtomic.cpp" />
+    <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOPolicy.cpp" />
     <ClCompile Include="..\src\profiling\Profiler.cpp" />
     <ClCompile Include="..\src\queues\AtomicBasedQueue.cpp" />
     <ClCompile Include="..\src\queues\GrowingPriorityTaskQueue.cpp" />
@@ -174,7 +174,6 @@
     <ClCompile Include="..\src\queues\MutexBasedQueue.cpp" />
     <ClCompile Include="..\src\queues\SimplePriorityTaskQueue.cpp" />
     <ClCompile Include="..\src\queues\TimerPriorityQueue.cpp" />
-    <ClCompile Include="..\src\sheduling\Fifo_policy.cpp" />
     <ClCompile Include="..\src\sheduling\TaskScheduler.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

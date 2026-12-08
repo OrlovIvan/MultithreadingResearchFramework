@@ -1,4 +1,4 @@
-#include "tp/PriorityFIFOBuffer.h"
+#include "tp/PriorityFIFOPolicy.h"
 
 using namespace tpool;
 

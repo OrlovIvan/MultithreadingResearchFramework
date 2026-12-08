@@ -1,4 +1,4 @@
-#include "tp/BaselineFIFOBuffer.h"
+#include "tp/BaselineFIFOPolicy.h"
 
 using namespace tpool;
 
@@ -19,6 +19,9 @@ bool BaselineFIFOPolicy::push(Task&& task)
 
 std::optional<Task> BaselineFIFOPolicy::pop()
 {
+#ifdef _DEBUG
+    m_maxSize = std::max(m_maxSize, m_tail - m_head);
+#endif
     // if data in this cell are ready for reading (has seqNum == m_head+1)
     TaskSlot& slot = (*m_bufferPtr)[m_head % m_capacity];
     if (slot.m_seqNum == m_head + 1)

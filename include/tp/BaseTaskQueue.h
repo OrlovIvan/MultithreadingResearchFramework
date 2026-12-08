@@ -2,6 +2,7 @@
 
 #include "Task.h"
 #include "common/FIFOPolicy.h"
+#include "tp/BaseFIFOPolicy.h"
 #include <optional>
 #include <mutex>
 
@@ -52,7 +53,7 @@ namespace tpool
 	class BaseTaskQueue
 	{
 	public:
-		BaseTaskQueue(common::FIFOPolicy policy) : m_policy(policy)
+		BaseTaskQueue(common::FIFOPolicy policy, size_t capacity) : m_policy(policy), m_capacity(capacity)
 		{}
 		virtual ~BaseTaskQueue() {};
 
@@ -70,12 +71,17 @@ namespace tpool
 		virtual void setTaskStatePtr(Task* task, TaskState state) {}
 
 		common::FIFOPolicy getPolicy() const { return m_policy; }
+#ifdef _DEBUG
+		size_t getMaxSize() const { return m_fifoPolicy->getMaxSize(); }
+#endif
 
 	protected:
 		bool saveTaskStateToMap(TaskID taskId, TaskState state)	{ return false;	}
 
 		TaskQueueType	m_type{ TaskQueueType::Error };
 		TaskQueueType2	m_type2{ TaskQueueType2::NoType };
+		size_t					m_capacity{ 1 << 7 }; // 32 // 1 << 13 = 8192
 		common::FIFOPolicy		m_policy{ common::FIFOPolicy::baselineFIFO };
+		FifoPolicyPtr			m_fifoPolicy;
 	};
 }

@@ -1,14 +1,15 @@
 #include "tp/MutexBasedQueue.h"
 #include "tp/QueueCreator.h"
-#include "tp/BaselineFIFOBuffer.h"
-#include "tp/PriorityFIFOBuffer.h"
-#include "tp/StrictFIFOBuffer.h"
+#include "tp/BaselineFIFOPolicy.h"
+#include "tp/PriorityFIFOPolicy.h"
+#include "tp/StrictFIFOPolicy.h"
 
 using namespace tpool;
 using namespace common;
 
-LockBasedQueue::LockBasedQueue(FIFOPolicy policy) : BaseTaskQueue(policy)
-	,m_buffer(TaskBuffer(m_capacity))
+LockBasedQueue::LockBasedQueue(FIFOPolicy policy, size_t capacity) :
+	BaseTaskQueue(policy, capacity),
+	m_buffer(TaskBuffer(m_capacity))
 {
 	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 	m_type2 = TaskQueueType2::LockBased;
@@ -74,8 +75,7 @@ bool LockBasedQueue::push(Task&& task)
 			Task* taskPtr = &task;
 			if (m_fifoPolicy->push(std::move(task)))
 			{
-				setTaskStatePtr(taskPtr, TaskState::Queued);
-				//setTaskState(task, TaskState::Queued); // make this task a new state
+				setTaskStatePtr(taskPtr, TaskState::Queued);	// make this task a new state
 				return true;
 			}
 			counter--;
@@ -97,7 +97,6 @@ std::optional<Task> LockBasedQueue::pop()
 		if (task.getState() != taskStateFromQueue)
 		{
 			setTaskStatePtr(&task, taskStateFromQueue);
-			//setTaskState(task, taskStateFromQueue);
 		}
 
 		return opTask;

@@ -1,4 +1,4 @@
-#include "tp/BaselineFIFOBufferAtomic.h"
+#include "tp/BaselineFIFOPolicyAtomic.h"
 
 using namespace tpool;
 
@@ -21,6 +21,9 @@ bool BaselineFIFOPolicyAtomic::push(Task&& task)
 std::optional<Task> BaselineFIFOPolicyAtomic::pop()
 {
     auto head = m_head.load(std::memory_order_relaxed);
+#ifdef _DEBUG
+    m_maxSize = std::max(m_maxSize, m_tail - head);
+#endif
 
     while (1)
     {

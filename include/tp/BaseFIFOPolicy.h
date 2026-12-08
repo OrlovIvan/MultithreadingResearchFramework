@@ -8,6 +8,7 @@
 namespace tpool
 {
 	using TaskPtr = std::unique_ptr<Task>;
+
 	struct TaskSlotAtomic
 	{
 		TaskPtr				m_taskPtr;
@@ -68,10 +69,18 @@ namespace tpool
 			m_capacity = m_bufferPtrAtomic->size();
 		}
 
+#ifdef _DEBUG
+		size_t getMaxSize() const { return m_maxSize; }
+#endif
+
 	protected:
 		TaskBuffer*			m_bufferPtr{};
 		TaskBufferAtomic*	m_bufferPtrAtomic{};
 		size_t				m_capacity{};
+
+#ifdef _DEBUG
+		size_t				m_maxSize{0};
+#endif
 	};
 
 	using FifoPolicyPtr = std::unique_ptr<BaseFIFOPolicy>;

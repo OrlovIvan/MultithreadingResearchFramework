@@ -63,16 +63,16 @@
     <ClInclude Include="..\include\common\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\tp\BaseFIFOBuffer.h">
+    <ClInclude Include="..\include\tp\BaseFIFOPolicy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\tp\BaselineFIFOBuffer.h">
+    <ClInclude Include="..\include\tp\BaselineFIFOPolicy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\tp\StrictFIFOBuffer.h">
+    <ClInclude Include="..\include\tp\StrictFIFOPolicy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\tp\PriorityFIFOBuffer.h">
+    <ClInclude Include="..\include\tp\PriorityFIFOPolicy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\include\common\FIFOPolicy.h">
@@ -81,7 +81,7 @@
     <ClInclude Include="..\include\tp\AtomicBasedQueue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\tp\BaselineFIFOBufferAtomic.h">
+    <ClInclude Include="..\include\tp\BaselineFIFOPolicyAtomic.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -102,9 +102,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\src\queues\Lock_based_mpmc.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\sheduling\Fifo_policy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\src\queues\GrowingPriorityTaskQueue.cpp">
@@ -134,16 +131,16 @@
     <ClCompile Include="..\src\sheduling\TaskScheduler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBuffer.cpp">
+    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOPolicy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOBuffer.cpp">
+    <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOPolicy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\src\queues\MutexBasedQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOBufferAtomic.cpp">
+    <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOPolicyAtomic.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\src\queues\AtomicBasedQueue.cpp">

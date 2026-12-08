@@ -1,14 +1,15 @@
 #include "tp/AtomicBasedQueue.h"
 #include "tp/QueueCreator.h"
-#include "tp/BaselineFIFOBufferAtomic.h"
-//#include "tp/PriorityFIFOBuffer.h"
-//#include "tp/StrictFIFOBuffer.h"
+#include "tp/BaselineFIFOPolicyAtomic.h"
+//#include "tp/PriorityFIFOPolicy.h"
+//#include "tp/StrictFIFOPolicy.h"
 
 using namespace tpool;
 using namespace common;
 
-LockFreeBasedQueue::LockFreeBasedQueue(FIFOPolicy policy) : BaseTaskQueue(policy)
-	,m_atomicBuffer(TaskBufferAtomic(m_capacity))
+LockFreeBasedQueue::LockFreeBasedQueue(FIFOPolicy policy, size_t capacity) :
+	BaseTaskQueue(policy, capacity),
+	m_atomicBuffer(TaskBufferAtomic(m_capacity))
 {
 	m_type2 = TaskQueueType2::LockFreeBased;
 
@@ -72,7 +73,6 @@ bool LockFreeBasedQueue::push(Task&& task)
 		if (m_fifoPolicy->push(std::move(task)))
 		{
 			setTaskStatePtr(taskPtr, TaskState::Queued); // make this task a new state
-			//setTaskState(task, TaskState::Queued); // make this task a new state
 			return true;
 		}
 		counter--;
@@ -92,7 +92,6 @@ std::optional<Task> LockFreeBasedQueue::pop()
 		if (task.getState() != taskStateFromQueue)
 		{
 			setTaskStatePtr(&task, taskStateFromQueue);
-			//setTaskState(task, taskStateFromQueue);
 		}
 
 		return opTask;

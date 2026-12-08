@@ -1,7 +1,6 @@
 #pragma once
 
 #include "BaseTaskQueue.h"
-#include "BaseFIFOBuffer.h"
 #include <optional>
 #include <mutex>
 
@@ -58,7 +57,7 @@ namespace tpool
 	class LockBasedQueue : public BaseTaskQueue
 	{
 	public:
-		LockBasedQueue(common::FIFOPolicy policy);
+		LockBasedQueue(common::FIFOPolicy policy, size_t capacity);
 		~LockBasedQueue() override {};
 
 		bool push(Task&&) override;
@@ -73,7 +72,6 @@ namespace tpool
 
 		TaskState getTaskState(TaskID id) override
 		{
-			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			auto iter = m_taskState.find(id);
 			if (iter != m_taskState.end())
 				return iter->second;
@@ -82,14 +80,12 @@ namespace tpool
 
 		void setTaskState(Task& task, TaskState state) override
 		{
-			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			task.setTaskState(state, {});
 			m_taskState[task.getTaskId()] = state;
 		}
 
 		void setTaskStatePtr(Task* task, TaskState state) override
 		{
-			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			task->setTaskState(state, {});
 			m_taskState[task->getTaskId()] = state;
 		}
@@ -99,7 +95,6 @@ namespace tpool
 
 		bool saveTaskStateToMap(TaskID taskId, TaskState state)
 		{
-			//std::lock_guard<std::mutex> lock(m_taskStateMutex);
 			if (auto iter = m_taskState.find(taskId); iter != m_taskState.end())
 			{
 				iter->second = state;
@@ -108,12 +103,9 @@ namespace tpool
 			return false;
 		}
 
-		size_t									m_capacity{ 1 << 7 }; // 32 // 1 << 13 = 8192
-		FifoPolicyPtr							m_fifoPolicy;
 		TaskBuffer								m_buffer;
 
 		std::mutex								m_queueOperationMutex;
-		//std::mutex								m_taskStateMutex;
 		std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 }
