@@ -137,7 +137,6 @@
     <ClInclude Include="..\include\tp\BaselineFIFOPolicyAtomic.h" />
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
-    <ClInclude Include="..\include\tp\GrowingPriorityTaskQueue.h" />
     <ClInclude Include="..\include\tp\Logger.h" />
     <ClInclude Include="..\include\tp\MutexBasedQueue.h" />
     <ClInclude Include="..\include\tp\PriorityFIFOPolicy.h" />
@@ -145,13 +144,11 @@
     <ClInclude Include="..\include\tp\QueueCreator.h" />
     <ClInclude Include="..\include\tp\Settings.h" />
     <ClInclude Include="..\include\tp\BaselineFIFOPolicy.h" />
-    <ClInclude Include="..\include\tp\SimplePriorityTaskQueue.h" />
     <ClInclude Include="..\include\tp\StrictFIFOPolicy.h" />
     <ClInclude Include="..\include\tp\Task.h" />
     <ClInclude Include="..\include\tp\TaskIDGenerator.h" />
     <ClInclude Include="..\include\tp\TaskScheduler.h" />
     <ClInclude Include="..\include\tp\ThreadPool.h" />
-    <ClInclude Include="..\include\tp\TimerPriorityQueue.h" />
     <ClInclude Include="..\include\tp\Worker.h" />
   </ItemGroup>
   <ItemGroup>
@@ -169,11 +166,7 @@
     <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOPolicy.cpp" />
     <ClCompile Include="..\src\profiling\Profiler.cpp" />
     <ClCompile Include="..\src\queues\AtomicBasedQueue.cpp" />
-    <ClCompile Include="..\src\queues\GrowingPriorityTaskQueue.cpp" />
-    <ClCompile Include="..\src\queues\Lock_based_mpmc.cpp" />
     <ClCompile Include="..\src\queues\MutexBasedQueue.cpp" />
-    <ClCompile Include="..\src\queues\SimplePriorityTaskQueue.cpp" />
-    <ClCompile Include="..\src\queues\TimerPriorityQueue.cpp" />
     <ClCompile Include="..\src\sheduling\TaskScheduler.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -11,7 +11,7 @@ LockFreeBasedQueue::LockFreeBasedQueue(FIFOPolicy policy, size_t capacity) :
 	BaseTaskQueue(policy, capacity),
 	m_atomicBuffer(TaskBufferAtomic(m_capacity))
 {
-	m_type2 = TaskQueueType2::LockFreeBased;
+	m_type = TaskQueueType::LockFreeBased;
 
 	for (size_t i = 0; i < m_capacity; ++i)
 	{

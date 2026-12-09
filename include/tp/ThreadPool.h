@@ -54,7 +54,6 @@ namespace tpool
 			size_t getThreadsCount() const { return m_workers.size(); }
 			const ThreadPoolSettings getSettings() const { return m_settings; }
 			const TaskQueueType getQueueType() const;
-			const TaskQueueType2 getQueueType2() const;
 			const common::FIFOPolicy getFIFOPolicy() const { return m_taskQueue->getPolicy(); }
 			const size_t getQueueSize() const { return m_taskQueue->size(); }
 #ifdef _DEBUG

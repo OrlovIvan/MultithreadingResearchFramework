@@ -12,7 +12,7 @@ LockBasedQueue::LockBasedQueue(FIFOPolicy policy, size_t capacity) :
 	m_buffer(TaskBuffer(m_capacity))
 {
 	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
-	m_type2 = TaskQueueType2::LockBased;
+	m_type = TaskQueueType::LockBased;
 
 	for (size_t i = 0; i < m_capacity; ++i)
 	{

@@ -11,19 +11,19 @@ using namespace common;
 TEST(TestThreadPool, TestThreadPoolCreation)
 {
 	{
-		QueueSettings queueSettings{ .queueType2 = TaskQueueType2::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
+		QueueSettings queueSettings{ .queueType = TaskQueueType::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
 		ThreadPool pool(ThreadPoolSettings{ .threadCount = 2, .queueSettings = queueSettings });
 		EXPECT_EQ(pool.getThreadsCount(), 2);
-		EXPECT_EQ(pool.getQueueType2(), TaskQueueType2::LockBased);
+		EXPECT_EQ(pool.getQueueType(), TaskQueueType::LockBased);
 		EXPECT_EQ(pool.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
 		pool.shutdown();
 	}
 
 	{
-		QueueSettings queueSettings{ .queueType2 = TaskQueueType2::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
+		QueueSettings queueSettings{ .queueType = TaskQueueType::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
 		ThreadPool pool(ThreadPoolSettings{ .threadCount = 64, .queueSettings = queueSettings });
 		EXPECT_EQ(pool.getThreadsCount(), 64);
-		EXPECT_EQ(pool.getQueueType2(), TaskQueueType2::LockBased);
+		EXPECT_EQ(pool.getQueueType(), TaskQueueType::LockBased);
 		EXPECT_EQ(pool.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
 		pool.shutdown();
 	}
@@ -33,8 +33,8 @@ TEST(TestThreadPool, TestThreadPoolCreation)
 		EXPECT_EQ(poolDefault.getThreadsCount(), std::thread::hardware_concurrency());
 		auto tpSettings = poolDefault.getSettings();
 		EXPECT_EQ(tpSettings.threadCount, std::thread::hardware_concurrency());
-		EXPECT_EQ(tpSettings.queueSettings.queueType2, TaskQueueType2::LockBased);
-		EXPECT_EQ(poolDefault.getQueueType2(), TaskQueueType2::LockBased);
+		EXPECT_EQ(tpSettings.queueSettings.queueType, TaskQueueType::LockBased);
+		EXPECT_EQ(poolDefault.getQueueType(), TaskQueueType::LockBased);
 		EXPECT_EQ(poolDefault.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
 		poolDefault.shutdown();
 	}

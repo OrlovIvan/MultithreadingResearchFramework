@@ -74,7 +74,7 @@ void validateMetricsResults(ThreadPool& pool, std::vector<TaskID>& tasksIds, siz
 TEST(TestProfiler, TestMetrics)
 {
 	QueueSettings queueSettings{
-		.queueType2 = TaskQueueType2::LockBased,
+		.queueType = TaskQueueType::LockBased,
 		.capacity = 128 };
 
 	ThreadPool pool(ThreadPoolSettings{
@@ -99,7 +99,7 @@ TEST(TestProfiler, TestMetrics)
 TEST(TestProfiler, TestMetricsAtomicQueue)
 {
 	QueueSettings queueSettings{
-		.queueType2 = TaskQueueType2::LockFreeBased,
+		.queueType = TaskQueueType::LockFreeBased,
 		.capacity = 128 };
 
 	ThreadPool pool(ThreadPoolSettings{
@@ -124,7 +124,7 @@ TEST(TestProfiler, TestMetricsAtomicQueue)
 TEST(TestProfiler, TestMetricsRunningPool)
 {
 	QueueSettings queueSettings{
-		.queueType2 = TaskQueueType2::LockBased,
+		.queueType = TaskQueueType::LockBased,
 		.capacity = 128 };
 
 	ThreadPool pool(ThreadPoolSettings{
@@ -148,7 +148,7 @@ TEST(TestProfiler, TestMetricsRunningPool)
 TEST(TestProfiler, TestMetricsRunningPoolAtomicQueue)
 {
 	QueueSettings queueSettings{ 
-		.queueType2 = TaskQueueType2::LockFreeBased,
+		.queueType = TaskQueueType::LockFreeBased,
 		.capacity = 128 };
 
 	ThreadPool pool(ThreadPoolSettings{
