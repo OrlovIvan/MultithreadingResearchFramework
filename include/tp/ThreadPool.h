@@ -60,12 +60,12 @@ namespace tpool
 			size_t getMaxQueueSize() const { return m_taskQueue->getMaxSize(); }
 #endif
 			
-
 			TaskID submit(Task& task);
 			void startThreads();
 			void shutdown(ShutdownWaitPolicy waitPolicy = ShutdownWaitPolicy::WaitForEmptyQueue, common::Milliseconds timeoutMs = common::Milliseconds(0));
 
-			TaskState getTaskState(TaskID id);
+			//TaskState getTaskState(TaskID id);
+			std::optional<TaskState> getTaskStateOp(TaskID id);
 			bool cancelTask(TaskID id);
 			bool isAffnitySet() { return m_isAffinitySet; }
 

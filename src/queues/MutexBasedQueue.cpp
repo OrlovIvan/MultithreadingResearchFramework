@@ -75,7 +75,7 @@ bool LockBasedQueue::push(Task&& task)
 			Task* taskPtr = &task;
 			if (m_fifoPolicy->push(std::move(task)))
 			{
-				setTaskStatePtr(taskPtr, TaskState::Queued);	// make this task a new state
+				//setTaskStatePtr(taskPtr, TaskState::Queued);	// make this task a new state
 				return true;
 			}
 			counter--;
@@ -90,17 +90,5 @@ bool LockBasedQueue::push(Task&& task)
 std::optional<Task> LockBasedQueue::pop()
 {
 	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
-	if (auto opTask = m_fifoPolicy->pop(); opTask.has_value())
-	{
-		Task& task = opTask.value();
-		auto taskStateFromQueue = getTaskState(task.getTaskId());
-		if (task.getState() != taskStateFromQueue)
-		{
-			setTaskStatePtr(&task, taskStateFromQueue);
-		}
-
-		return opTask;
-	}
-
-	return std::nullopt;
+	return m_fifoPolicy->pop();
 }

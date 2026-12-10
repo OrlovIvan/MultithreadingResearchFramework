@@ -32,7 +32,8 @@ namespace tpool
 		virtual bool empty() = 0;
 		
 		TaskQueueType getQueueType() const { return m_type; }
-		virtual TaskState getTaskState(TaskID id) = 0; //{	return TaskState::None;	}
+		//virtual TaskState getTaskState(TaskID id) = 0; //{	return TaskState::None;	}
+		virtual std::optional<TaskState> getTaskStateOp(TaskID id) = 0;
 
 		virtual void setTaskState(Task& task, TaskState state) {}
 		virtual void setTaskStatePtr(Task* task, TaskState state) {}

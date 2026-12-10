@@ -202,11 +202,17 @@ namespace tpool
 				Task& taskObj = task.value();
 				if(taskObj.getState() != TaskState::Cancelled)
 				{
-					m_taskQueue->setTaskState(taskObj, TaskState::Running); // make this task a new state
+					//m_taskQueue->setTaskState(taskObj, TaskState::Running); // make this task a new state
 					taskObj.run();
-					m_taskQueue->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
+					//m_taskQueue->setTaskState(taskObj, taskObj.getState()); // set current task state to stateQueue
 					pushToLog(taskObj);
 				}
+#ifdef _DEBUG
+				else
+				{
+					std::cout << "Task with ID " << taskObj.getTaskId() << " was cancelled" << std::endl;
+				}
+#endif
 			}
 			std::this_thread::sleep_for(Microseconds(1000));
 		}
@@ -219,9 +225,14 @@ namespace tpool
 		return TaskQueueType::NoType;
 	}
 
-	TaskState ThreadPool::getTaskState(TaskID id)
+	/*TaskState ThreadPool::getTaskState(TaskID id)
 	{
 		return m_taskQueue->getTaskState(id);
+	}*/
+
+	std::optional<TaskState> ThreadPool::getTaskStateOp(TaskID id)
+	{
+		return m_taskQueue->getTaskStateOp(id);
 	}
 
 	bool ThreadPool::cancelTask(TaskID id)

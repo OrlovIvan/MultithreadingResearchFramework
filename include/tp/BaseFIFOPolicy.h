@@ -58,6 +58,9 @@ namespace tpool
 		virtual std::optional<Task> pop() = 0;
 		virtual size_t size() const = 0;
 		virtual bool empty() const = 0;
+		virtual bool erase(TaskID id) = 0;
+		virtual std::optional<TaskState> getTaskState(TaskID id) = 0;
+
 		void setTaskBufferPtr(TaskBuffer* bufferPtr)
 		{
 			m_bufferPtr = bufferPtr;
@@ -74,6 +77,12 @@ namespace tpool
 #endif
 
 	protected:
+		template<class T>
+		void setTaskState(T& slot, TaskState state)
+		{
+			slot.m_taskPtr->setTaskState(state, {});
+		}
+
 		TaskBuffer*			m_bufferPtr{};
 		TaskBufferAtomic*	m_bufferPtrAtomic{};
 		size_t				m_capacity{};

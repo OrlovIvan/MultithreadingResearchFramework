@@ -119,6 +119,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="TestProfiler.cpp" />
+    <ClCompile Include="TestQueues.cpp" />
     <ClCompile Include="TestSettings.cpp" />
     <ClCompile Include="TestTask.cpp" />
     <ClCompile Include="TestThreadPool.cpp" />

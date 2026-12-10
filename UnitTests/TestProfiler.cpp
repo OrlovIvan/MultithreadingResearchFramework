@@ -27,7 +27,7 @@ TEST(TestProfiler, TestMetricsNames)
 
 void fillPool(ThreadPool& pool, std::vector<TaskID>& tasksIds, size_t taskCount)
 {
-	for (int i = 0;i < taskCount;++i)
+	for (auto i = 0;i < taskCount;++i)
 	{
 		auto funcObj = [&]()
 			{
