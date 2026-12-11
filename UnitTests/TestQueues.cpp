@@ -32,7 +32,7 @@ void checkTaskDescription(BaseTaskQueuePtr queue)
 	EXPECT_EQ(queue->size(), 1);
 	queue->erase(id1);
 
-	auto taskState = queue->getTaskStateOp(id1);
+	auto taskState = queue->getTaskState(id1);
 	EXPECT_TRUE(taskState.has_value());
 	if (taskState.has_value())
 	{
@@ -108,7 +108,7 @@ void checkAllTasksCompleted(ThreadPool& pool, std::vector<TaskID>& tasksIds)
 	{
 		for (TaskID id : tasksIds)
 		{
-			if (auto stateOp = pool.getTaskStateOp(id); stateOp.has_value())
+			if (auto stateOp = pool.getTaskState(id); stateOp.has_value())
 			{
 				EXPECT_EQ(stateOp.value(), TaskState::Finished);
 			}

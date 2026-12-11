@@ -223,10 +223,10 @@ namespace tpool
 		return TaskQueueType::NoType;
 	}
 
-	std::optional<TaskState> ThreadPool::getTaskStateOp(TaskID id)
+	std::optional<TaskState> ThreadPool::getTaskState(TaskID id)
 	{
 		if (m_poolProfiler.getState() == profiler::ProfilerState::Deactivated)
-			return m_taskQueue->getTaskStateOp(id);
+			return m_taskQueue->getTaskState(id);
 		else
 			return m_poolProfiler.getTaskState(id);
 	}

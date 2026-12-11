@@ -23,7 +23,7 @@ namespace tpool
 			return m_fifoPolicy->erase(id);
 		}
 
-		std::optional<TaskState> getTaskStateOp(TaskID id) override
+		std::optional<TaskState> getTaskState(TaskID id) override
 		{
 			std::lock_guard<std::mutex> lock(m_queueOperationMutex);
 			return m_fifoPolicy->getTaskState(id);

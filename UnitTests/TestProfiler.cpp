@@ -136,7 +136,6 @@ TEST(TestProfiler, TestMetricsRunningPool)
 	const size_t taskCount = 500;
 	fillPool(pool, tasksIds, taskCount);
 
-	std::this_thread::sleep_for(Milliseconds(1000));
 	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	validateMetricsResults(pool, tasksIds, taskCount);
@@ -161,7 +160,6 @@ TEST(TestProfiler, TestMetricsRunningPoolAtomicQueue)
 	const size_t taskCount = 500;
 	fillPool(pool, tasksIds, taskCount);
 
-	std::this_thread::sleep_for(Milliseconds(1000));
 	pool.shutdown(ShutdownWaitPolicy::WaitForEmptyQueue);
 
 	validateMetricsResults(pool, tasksIds, taskCount);

@@ -23,7 +23,7 @@ namespace tpool
 		{
 			m_thread = std::move(other.m_thread);
 		}
-		Worker& operator=(Worker&& other)
+		Worker& operator=(Worker&& other) noexcept
 		{
 			m_thread = std::move(other.m_thread);
 		}

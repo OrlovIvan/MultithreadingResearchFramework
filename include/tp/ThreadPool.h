@@ -68,7 +68,7 @@ namespace tpool
 			void startThreads();
 			void shutdown(ShutdownWaitPolicy waitPolicy = ShutdownWaitPolicy::WaitForEmptyQueue, common::Milliseconds timeoutMs = common::Milliseconds(0));
 
-			std::optional<TaskState> getTaskStateOp(TaskID id);
+			std::optional<TaskState> getTaskState(TaskID id);
 			bool cancelTask(TaskID id);
 			bool isAffnitySet() { return m_isAffinitySet; }
 
