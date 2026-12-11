@@ -35,6 +35,10 @@ namespace tpool
 		WaitTimeout
 	};
 
+	/*
+	* Activated Profiler may increase work time up to 6 times more.
+	* Use it only for debug purpose
+	*/
 	struct ThreadPoolSettings
 	{
 		size_t							threadCount{ std::thread::hardware_concurrency() };
@@ -64,7 +68,6 @@ namespace tpool
 			void startThreads();
 			void shutdown(ShutdownWaitPolicy waitPolicy = ShutdownWaitPolicy::WaitForEmptyQueue, common::Milliseconds timeoutMs = common::Milliseconds(0));
 
-			//TaskState getTaskState(TaskID id);
 			std::optional<TaskState> getTaskStateOp(TaskID id);
 			bool cancelTask(TaskID id);
 			bool isAffnitySet() { return m_isAffinitySet; }

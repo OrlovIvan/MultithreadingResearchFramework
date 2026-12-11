@@ -9,10 +9,11 @@ using namespace common;
 
 void Profiler::processTaskTimeStamps(tpool::TaskID taskId, tpool::TaskState taskState)
 {	
-	if (m_state.load(std::memory_order_relaxed) == ProfilerState::Deactivated)
-		return;
+	if (!m_state) return;
 
 	std::lock_guard<std::mutex> lock(m_profilerMutex);
+	m_taskStateMap[taskId] = taskState;
+
 	switch (taskState)
 	{
 		case TaskState::Created:
@@ -111,8 +112,7 @@ std::expected<Microseconds, optMicroseconds> Profiler::getQueuedDurationTimeUs(t
 
 std::optional<Microseconds> Profiler::getRunMetric(ProfilingMetric metricType)
 {
-	if (m_state.load(std::memory_order_relaxed) == ProfilerState::Deactivated
-		|| m_timeStampsMap.empty())
+	if(m_state == ProfilerState::Deactivated || m_timeStampsMap.empty())
 	{
 		return std::nullopt;
 	}
@@ -139,8 +139,7 @@ std::vector<Microseconds> Profiler::getRunTimesSorted()
 
 std::optional<Microseconds> Profiler::getQueuedMetric(ProfilingMetric metricType)
 {
-	if (m_state.load(std::memory_order_relaxed) == ProfilerState::Deactivated
-		|| m_timeStampsMap.empty())
+	if (m_state == ProfilerState::Deactivated || m_timeStampsMap.empty())
 	{
 		return std::nullopt;
 	}
@@ -259,6 +258,17 @@ void Profiler::printAllRunMetrics(std::ostringstream& metricsStream)
 		return;
 	}
 	metricsStream << std::endl;
+}
+
+std::optional<tpool::TaskState> profiler::Profiler::getTaskState(tpool::TaskID taskId)
+{
+	std::lock_guard<std::mutex> lock(m_profilerMutex);
+	auto stateIter = m_taskStateMap.find(taskId);
+	if (stateIter != m_taskStateMap.end())
+	{
+		return std::optional<tpool::TaskState>(stateIter->second);
+	}
+	return std::nullopt;
 }
 
 namespace profiler

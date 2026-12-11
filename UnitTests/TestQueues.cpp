@@ -5,6 +5,7 @@
 
 using namespace tpool;
 using namespace common;
+using namespace profiler;
 
 void checkTaskDescription(BaseTaskQueuePtr queue)
 {
@@ -31,7 +32,6 @@ void checkTaskDescription(BaseTaskQueuePtr queue)
 	EXPECT_EQ(queue->size(), 1);
 	queue->erase(id1);
 
-	//EXPECT_EQ(queue->getTaskState(id1), TaskState::Cancelled);
 	auto taskState = queue->getTaskStateOp(id1);
 	EXPECT_TRUE(taskState.has_value());
 	if (taskState.has_value())
@@ -85,12 +85,34 @@ void createAndSubmitTasks(ThreadPool& pool, std::vector<TaskID>& tasksIds, uint1
 	}
 }
 
+/*
+* Activated Profiler may increase work time up to 6 times more.
+* Use it only for debug purpose
+*/
+#ifdef _DEBUG
+ProfilerState profilerState = ProfilerState::Activated;
+const uint16_t longTestTaskCount = 1500;					// less tasks for faster testing
+const int queueTestCycleCount = 2;							// less cycles per queue
+#else
+ProfilerState profilerState = ProfilerState::Deactivated;
+const uint16_t longTestTaskCount = 5000;					// more tasks for deeper testing
+const int queueTestCycleCount = 4;							// more cycles per queue
+#endif
+
 void checkAllTasksCompleted(ThreadPool& pool, std::vector<TaskID>& tasksIds)
 {
-	for (TaskID id : tasksIds)
+#ifdef _DEBUG
+	EXPECT_EQ(pool.getSettings().profilerState, profiler::ProfilerState::Activated);
+#endif
+	if (pool.getSettings().profilerState == profiler::ProfilerState::Activated)
 	{
-		// TODO: make a method to check all tasks are finished
-		//EXPECT_EQ(pool.getTaskState(id), TaskState::Finished);
+		for (TaskID id : tasksIds)
+		{
+			if (auto stateOp = pool.getTaskStateOp(id); stateOp.has_value())
+			{
+				EXPECT_EQ(stateOp.value(), TaskState::Finished);
+			}
+		}
 	}
 }
 
@@ -104,7 +126,8 @@ TEST(TestLockBasedQueue, TestTasksCompletion)
 
 		ThreadPool pool(ThreadPoolSettings{
 			.queueSettings = queueSettings,
-			.startCondition = ThreadPoolCreationState::Suspended });
+			.startCondition = ThreadPoolCreationState::Suspended,
+			.profilerState = profilerState });
 		std::vector<TaskID> tasksIds;
 
 		const uint16_t taskCount = 100;
@@ -125,7 +148,8 @@ TEST(TestLockBasedQueue, TestTasksCompletion)
 
 		ThreadPool pool(ThreadPoolSettings{
 			.queueSettings = queueSettings,
-			.startCondition = ThreadPoolCreationState::Running });
+			.startCondition = ThreadPoolCreationState::Running,
+			.profilerState = profilerState });
 		std::vector<TaskID> tasksIds;
 
 		const uint16_t taskCount = 300;
@@ -139,10 +163,9 @@ TEST(TestLockBasedQueue, TestTasksCompletion)
 	}
 
 	{
-		const int cycleCount = 1;
-		for (int i = 0;i < cycleCount;++i)
+		for (int i = 0;i < queueTestCycleCount;++i)
 		{
-			std::cout << "attempt " << i << std::endl;
+			std::cout << "attempt " << i+1 << std::endl;
 			SCOPED_TRACE("LockBased running. 128 workers. Capacity 1024, 5000 tasks");
 			QueueSettings queueSettings{
 			.queueType = TaskQueueType::LockBased,
@@ -151,11 +174,11 @@ TEST(TestLockBasedQueue, TestTasksCompletion)
 			ThreadPool pool(ThreadPoolSettings{
 				.threadCount = 128,
 				.queueSettings = queueSettings,
-				.startCondition = ThreadPoolCreationState::Running });
+				.startCondition = ThreadPoolCreationState::Running,
+			.profilerState = profilerState });
 			std::vector<TaskID> tasksIds;
 
-			const uint16_t taskCount = 5000;
-			createAndSubmitTasks(pool, tasksIds, taskCount);
+			createAndSubmitTasks(pool, tasksIds, longTestTaskCount);
 
 			pool.startThreads();
 			std::this_thread::sleep_for(Milliseconds(1000));
@@ -176,7 +199,8 @@ TEST(TestLockFreeBasedQueue, TestTasksCompletion)
 
 		ThreadPool pool(ThreadPoolSettings{
 			.queueSettings = queueSettings,
-			.startCondition = ThreadPoolCreationState::Suspended });
+			.startCondition = ThreadPoolCreationState::Suspended,
+			.profilerState = profilerState });
 		std::vector<TaskID> tasksIds;
 
 		const uint16_t taskCount = 100;
@@ -197,7 +221,8 @@ TEST(TestLockFreeBasedQueue, TestTasksCompletion)
 
 		ThreadPool pool(ThreadPoolSettings{
 			.queueSettings = queueSettings,
-			.startCondition = ThreadPoolCreationState::Running });
+			.startCondition = ThreadPoolCreationState::Running,
+			.profilerState = profilerState });
 		std::vector<TaskID> tasksIds;
 
 		const uint16_t taskCount = 300;
@@ -211,10 +236,9 @@ TEST(TestLockFreeBasedQueue, TestTasksCompletion)
 	}
 
 	{
-		const int cycleCount = 1;
-		for (int i = 0;i < cycleCount;++i)
+		for (int i = 0;i < queueTestCycleCount;++i)
 		{
-			std::cout << "attempt " << i << std::endl;
+			std::cout << "attempt " << i+1 << std::endl;
 			SCOPED_TRACE("LockFreeBased running. 128 workers. Capacity 1024, 5000 tasks");
 			QueueSettings queueSettings{
 			.queueType = TaskQueueType::LockFreeBased,
@@ -223,11 +247,11 @@ TEST(TestLockFreeBasedQueue, TestTasksCompletion)
 			ThreadPool pool(ThreadPoolSettings{
 				.threadCount = 128,
 				.queueSettings = queueSettings,
-				.startCondition = ThreadPoolCreationState::Running });
+				.startCondition = ThreadPoolCreationState::Running,
+				.profilerState = profilerState });
 			std::vector<TaskID> tasksIds;
 
-			const uint16_t taskCount = 5000;
-			createAndSubmitTasks(pool, tasksIds, taskCount);
+			createAndSubmitTasks(pool, tasksIds, longTestTaskCount);
 
 			pool.startThreads();
 			std::this_thread::sleep_for(Milliseconds(1000));

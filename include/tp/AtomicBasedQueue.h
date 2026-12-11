@@ -20,48 +20,16 @@ namespace tpool
 		bool erase(TaskID id) override
 		{
 			return m_fifoPolicy->erase(id);
-			//return saveTaskStateToMap(id, TaskState::Cancelled); // make this task a Cancelled state to not run it after pop()
 		}
-
-		/*TaskState getTaskState(TaskID id) override
-		{
-			/*auto iter = m_taskState.find(id);
-			if (iter != m_taskState.end())
-				return iter->second;
-			return TaskState::None;s
-		}*/
 
 		std::optional<TaskState> getTaskStateOp(TaskID id) override
 		{
 			return m_fifoPolicy->getTaskState(id);
 		}
 
-		/*void setTaskState(Task& task, TaskState state) override
-		{
-			task.setTaskState(state, {});
-			m_taskState[task.getTaskId()] = state;
-		}
-
-		void setTaskStatePtr(Task* task, TaskState state) override
-		{
-			task->setTaskState(state, {});
-			m_taskState[task->getTaskId()] = state;
-		}*/
-
 	private:
 		LockFreeBasedQueue() = delete;
 
-		/*bool saveTaskStateToMap(TaskID taskId, TaskState state)
-		{
-			if (auto iter = m_taskState.find(taskId); iter != m_taskState.end())
-			{
-				iter->second = state;
-				return true;
-			}
-			return false;
-		}*/
-
 		TaskBufferAtomic						m_atomicBuffer;
-		//std::unordered_map<TaskID, TaskState>	m_taskState;
 	};
 }

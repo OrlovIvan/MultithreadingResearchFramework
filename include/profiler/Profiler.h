@@ -4,6 +4,7 @@
 #include <chrono>
 #include <mutex>
 #include <expected>
+#include <optional>
 #include "tp/TaskIDGenerator.h"
 #include "tp/CommonTaskStructs.h"
 #include "common/Common.h"
@@ -46,6 +47,7 @@ namespace profiler
 	};
 
 	using TimeStampsMap = std::unordered_map<tpool::TaskID, TaskTimeStamps>;
+	using TaskStatusMap = std::unordered_map<tpool::TaskID, tpool::TaskState>;
 	using MetricPair = std::pair<ProfilingMetric, common::Microseconds>;
 	using MetricsVector = std::vector<MetricPair>;
 
@@ -72,7 +74,8 @@ namespace profiler
 		void printAllRunMetrics(std::ostringstream& metricsStream);
 
 		ProfilerState getState() const { return m_state; }
-		
+		std::optional<tpool::TaskState> getTaskState(tpool::TaskID taskId);
+
 	private:
 		Profiler() = delete;
 		Profiler(const Profiler&) = delete;
@@ -83,8 +86,9 @@ namespace profiler
 		MetricsVector getMetricVectorFilled(std::vector<common::Microseconds> timesSorted);
 
 		TimeStampsMap				m_timeStampsMap;
+		TaskStatusMap				m_taskStateMap;
 		std::mutex					m_profilerMutex;
-		std::atomic<ProfilerState>	m_state;
+		ProfilerState				m_state;
 	};
 
 	std::string getProfilingMetricName(ProfilingMetric metricType);

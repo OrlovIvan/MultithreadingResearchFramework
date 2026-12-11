@@ -159,7 +159,12 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 	Task task1copy(task1);
 	EXPECT_EQ(task1copy.getTaskId(), task1.getTaskId());
 
-	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended
+#ifdef _DEBUG
+		,.profilerState = profiler::ProfilerState::Activated
+#endif
+		});
 
 	// here we expect the same ID returned and existing in task1
 	auto task1Id = pool.submit(task1);
@@ -171,7 +176,6 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 		EXPECT_TRUE(taskState.has_value());
 		if(taskState.has_value())
 			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
-		//EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Queued));
 	}
 
 	// here we expect a returned ID after submit will be different from the initial one
@@ -185,17 +189,26 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 		EXPECT_TRUE(taskState.has_value());
 		if (taskState.has_value())
 			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
-		//EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1CopyId)), tpool::getStateName(TaskState::Queued));
 	}
 
 	pool.startThreads();
-	/*{
+	{
 		SCOPED_TRACE("Checking tasks state after running");
 
 		std::this_thread::sleep_for(Milliseconds(50));
-		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Running));
-		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1CopyId)), tpool::getStateName(TaskState::Running));
-	}*/
+#ifdef _DEBUG
+		EXPECT_EQ(pool.getSettings().profilerState, profiler::ProfilerState::Activated);
+#endif
+		if (auto task1StateOp = pool.getTaskStateOp(task1Id); task1StateOp.has_value())
+		{
+			EXPECT_EQ(tpool::getStateName(task1StateOp.value()), tpool::getStateName(TaskState::Running));
+		}
+
+		if (auto task1CopyStateOp = pool.getTaskStateOp(task1CopyId); task1CopyStateOp.has_value())
+		{
+			EXPECT_EQ(tpool::getStateName(task1CopyStateOp.value()), tpool::getStateName(TaskState::Running));
+		}
+	}
 }
 
 TEST(TestThreadPool, TestTaskFinishedAndFailed)

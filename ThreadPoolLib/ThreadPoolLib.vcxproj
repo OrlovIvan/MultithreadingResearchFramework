@@ -132,15 +132,15 @@
   <ItemGroup>
     <ClInclude Include="..\include\common\Common.h" />
     <ClInclude Include="..\include\common\FIFOPolicy.h" />
+    <ClInclude Include="..\include\logger\Logger.h" />
+    <ClInclude Include="..\include\profiler\Profiler.h" />
     <ClInclude Include="..\include\tp\AtomicBasedQueue.h" />
     <ClInclude Include="..\include\tp\BaseFIFOPolicy.h" />
     <ClInclude Include="..\include\tp\BaselineFIFOPolicyAtomic.h" />
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
-    <ClInclude Include="..\include\tp\Logger.h" />
     <ClInclude Include="..\include\tp\MutexBasedQueue.h" />
     <ClInclude Include="..\include\tp\PriorityFIFOPolicy.h" />
-    <ClInclude Include="..\include\tp\Profiler.h" />
     <ClInclude Include="..\include\tp\QueueCreator.h" />
     <ClInclude Include="..\include\tp\Settings.h" />
     <ClInclude Include="..\include\tp\BaselineFIFOPolicy.h" />
