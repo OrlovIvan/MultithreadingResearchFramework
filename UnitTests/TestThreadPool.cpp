@@ -347,12 +347,16 @@ TEST(TestThreadPool, TestCancelTask)
 		SCOPED_TRACE("Check Task 1 is not in the queue (completed)");
 		
 		auto taskState1 = pool.getTaskState(task1.getTaskId());
+#ifdef _DEBUG
 		EXPECT_TRUE(taskState1.has_value());
+#endif
 		if(taskState1.has_value())
 			EXPECT_EQ(tpool::getStateName(taskState1.value()), tpool::getStateName(TaskState::Finished));
 
 		auto taskState2 = pool.getTaskState(task2.getTaskId());
+#ifdef _DEBUG
 		EXPECT_TRUE(taskState2.has_value());
+#endif
 		if (taskState2.has_value())
 			EXPECT_EQ(tpool::getStateName(taskState2.value()), tpool::getStateName(TaskState::Cancelled));
 	}

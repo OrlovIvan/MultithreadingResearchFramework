@@ -340,14 +340,14 @@ namespace tpool
 
 		auto& jsonQueueSettings = (*jsonMap["QueueSettings"].json);
 		settings.queueSettings.queueType = (TaskQueueType)jsonQueueSettings["TaskQueueType"].int_value;
-		settings.queueSettings.priorityOneMaxQueueTimeMs = (Milliseconds)jsonQueueSettings["MaxQueueTimeMs"].int_value;
+		/*settings.queueSettings.priorityOneMaxQueueTimeMs = (Milliseconds)jsonQueueSettings["MaxQueueTimeMs"].int_value;
 		settings.queueSettings.queueTimeLaw = (TimerPriorityQueuedTimeLaw)jsonQueueSettings["QueueTimeLaw"].int_value;
 
 		auto& jsonPolynomeSettings = (*jsonQueueSettings["PolynomeCoefficients"].json);
 		for (uint8_t i = 1; i <= jsonPolynomeSettings.size(); ++i)
 		{
 			settings.queueSettings.customPolynomeCoefs.push_back(jsonPolynomeSettings[std::to_string(i)].double_value);
-		}
+		}*/
 		
 		settings.startCondition = (ThreadPoolCreationState)jsonMap["ThreadPoolCreationState"].int_value;
 		settings.profilerState = (ProfilerState)jsonMap["ProfilerState"].int_value;
