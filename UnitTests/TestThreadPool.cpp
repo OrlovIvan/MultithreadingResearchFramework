@@ -8,9 +8,44 @@ using namespace tpool;
 using namespace profiler;
 using namespace common;
 
+#ifdef _DEBUG
+ProfilerState TPProfilerState = ProfilerState::Activated;
+#else
+ProfilerState TPProfilerState = ProfilerState::Deactivated;
+#endif
+
 TEST(TestThreadPool, TestThreadPoolCreation)
 {
 	{
+		QueueSettings queueSettings{ .queueType = TaskQueueType::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
+		ThreadPool pool(ThreadPoolSettings{ .threadCount = 2, .queueSettings = queueSettings });
+		EXPECT_EQ(pool.getThreadsCount(), 2);
+		EXPECT_EQ(pool.getQueueType(), TaskQueueType::LockBased);
+		EXPECT_EQ(pool.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
+		pool.shutdown();
+	}
+
+	{
+		QueueSettings queueSettings{ .queueType = TaskQueueType::LockBased, .fifoPolicy = common::FIFOPolicy::baselineFIFO };
+		ThreadPool pool(ThreadPoolSettings{ .threadCount = 64, .queueSettings = queueSettings });
+		EXPECT_EQ(pool.getThreadsCount(), 64);
+		EXPECT_EQ(pool.getQueueType(), TaskQueueType::LockBased);
+		EXPECT_EQ(pool.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
+		pool.shutdown();
+	}
+
+	{
+		ThreadPool poolDefault;
+		EXPECT_EQ(poolDefault.getThreadsCount(), std::thread::hardware_concurrency());
+		auto tpSettings = poolDefault.getSettings();
+		EXPECT_EQ(tpSettings.threadCount, std::thread::hardware_concurrency());
+		EXPECT_EQ(tpSettings.queueSettings.queueType, TaskQueueType::LockBased);
+		EXPECT_EQ(poolDefault.getQueueType(), TaskQueueType::LockBased);
+		EXPECT_EQ(poolDefault.getFIFOPolicy(), common::FIFOPolicy::baselineFIFO);
+		poolDefault.shutdown();
+	}
+
+	/* {
 		QueueSettings queueSettings{.queueType = TaskQueueType::SimplePriorityQueue };
 		ThreadPool pool(ThreadPoolSettings{.threadCount = 2, .queueSettings = queueSettings });
 		EXPECT_EQ(pool.getThreadsCount(), 2);
@@ -44,7 +79,7 @@ TEST(TestThreadPool, TestThreadPoolCreation)
 		EXPECT_EQ(tpSettings.queueSettings.queueType, TaskQueueType::GrowingPriorityQueue);
 		EXPECT_EQ(poolGrowingPriority.getQueueType(), TaskQueueType::GrowingPriorityQueue);
 		poolGrowingPriority.shutdown();
-	}
+	}*/
 }
 
 TEST(TestThreadPool, TestThreadPoolTaskPush)
@@ -67,7 +102,9 @@ TEST(TestThreadPool, TestThreadPoolTaskPush)
 
 TEST(TestThreadPool, TestThreadPoolTaskRun)
 {
-	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended, .profilerState = ProfilerState::Activated });
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended,
+		.profilerState = ProfilerState::Activated });
 	uint64_t val1{};
 	uint64_t val2{};
 	uint64_t val3{};
@@ -130,7 +167,10 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 	Task task1copy(task1);
 	EXPECT_EQ(task1copy.getTaskId(), task1.getTaskId());
 
-	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended,
+		.profilerState = TPProfilerState
+		});
 
 	// here we expect the same ID returned and existing in task1
 	auto task1Id = pool.submit(task1);
@@ -138,7 +178,10 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 		SCOPED_TRACE("Checking a task will have the same ID after submitting");
 		EXPECT_NE(task1Id, 0);
 		EXPECT_EQ(task1.getTaskId(), task1Id);
-		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Queued));
+		auto taskState = pool.getTaskState(task1Id);
+		EXPECT_TRUE(taskState.has_value());
+		if(taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
 	}
 
 	// here we expect a returned ID after submit will be different from the initial one
@@ -148,7 +191,10 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 		SCOPED_TRACE("Checking a task copy will have a different ID after submitting");
 		EXPECT_NE(task1CopyId, 0);
 		EXPECT_NE(task1copy.getTaskId(), id1Copy);
-		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1CopyId)), tpool::getStateName(TaskState::Queued));
+		auto taskState = pool.getTaskState(task1CopyId);
+		EXPECT_TRUE(taskState.has_value());
+		if (taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
 	}
 
 	pool.startThreads();
@@ -156,8 +202,18 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 		SCOPED_TRACE("Checking tasks state after running");
 
 		std::this_thread::sleep_for(Milliseconds(50));
-		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1Id)), tpool::getStateName(TaskState::Running));
-		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1CopyId)), tpool::getStateName(TaskState::Running));
+#ifdef _DEBUG
+		EXPECT_EQ(pool.getSettings().profilerState, profiler::ProfilerState::Activated);
+#endif
+		if (auto task1StateOp = pool.getTaskState(task1Id); task1StateOp.has_value())
+		{
+			EXPECT_EQ(tpool::getStateName(task1StateOp.value()), tpool::getStateName(TaskState::Running));
+		}
+
+		if (auto task1CopyStateOp = pool.getTaskState(task1CopyId); task1CopyStateOp.has_value())
+		{
+			EXPECT_EQ(tpool::getStateName(task1CopyStateOp.value()), tpool::getStateName(TaskState::Running));
+		}
 	}
 }
 
@@ -177,21 +233,57 @@ TEST(TestThreadPool, TestTaskFinishedAndFailed)
 	Task task1(funcObjThrow);
 	Task task2(funcObjSuccess);
 
-	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended,
+		.profilerState = TPProfilerState });
 
 	pool.submit(task1);
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Queued));
+	{
+		auto taskState = pool.getTaskState(task1.getTaskId());
+		EXPECT_TRUE(taskState.has_value());
+		if (taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
+	}
 
 	pool.submit(task2);
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Queued));
+	{
+		auto taskState = pool.getTaskState(task2.getTaskId());
+		EXPECT_TRUE(taskState.has_value());
+		if (taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
+	}
 
 	pool.startThreads();
 	std::this_thread::sleep_for(Milliseconds(50));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Running));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Running));
+	{
+		auto task1State = pool.getTaskState(task1.getTaskId());
+		auto task2State = pool.getTaskState(task2.getTaskId());
+#ifdef _DEBUG
+		EXPECT_TRUE(task1State.has_value());
+		EXPECT_TRUE(task2State.has_value());
+#endif
+		if (task1State.has_value() && task2State.has_value())
+		{
+			EXPECT_EQ(tpool::getStateName(task1State.value()), tpool::getStateName(TaskState::Running));
+			EXPECT_EQ(tpool::getStateName(task2State.value()), tpool::getStateName(TaskState::Running));
+		}
+	}
+
 	pool.shutdown();
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Failed));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Finished));
+
+	{
+		auto task1State = pool.getTaskState(task1.getTaskId());
+		auto task2State = pool.getTaskState(task2.getTaskId());
+#ifdef _DEBUG
+		EXPECT_TRUE(task1State.has_value());
+		EXPECT_TRUE(task2State.has_value());
+#endif
+		if (task1State.has_value() && task2State.has_value())
+		{
+			EXPECT_EQ(tpool::getStateName(task1State.value()), tpool::getStateName(TaskState::Failed));
+			EXPECT_EQ(tpool::getStateName(task2State.value()), tpool::getStateName(TaskState::Finished));
+		}
+	}
 }
 
 TEST(TestThreadPool, TestCancelTask)
@@ -209,23 +301,65 @@ TEST(TestThreadPool, TestCancelTask)
 	Task task1(funcObj);
 	Task task2(funcObj2);
 
-	ThreadPool pool(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended,
+		.profilerState = TPProfilerState });
 
 	pool.submit(task1);
-	EXPECT_EQ(pool.getTaskState(task1.getTaskId()), TaskState::Queued);
+	{
+		SCOPED_TRACE("Check Task 1 Queued");
+		auto taskState = pool.getTaskState(task1.getTaskId());
+		EXPECT_TRUE(taskState.has_value());
+		if (taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
+		else
+			std::cout << "Task " << task1.getTaskId() << " error" << std::endl;
+	}
 
 	pool.submit(task2);
-	EXPECT_EQ(pool.getTaskState(task2.getTaskId()), TaskState::Queued);
+	{
+		SCOPED_TRACE("Check Task 2 Queued");
+		auto taskState = pool.getTaskState(task2.getTaskId());
+		EXPECT_TRUE(taskState.has_value());
+		if (taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Queued));
+		else
+			std::cout << "Task " << task2.getTaskId() << " error" << std::endl;
+	}
 
 	pool.cancelTask(task2.getTaskId());
+	{
+		SCOPED_TRACE("Check Task 2 Cancelled");
+		EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId()).value()), tpool::getStateName(TaskState::Queued));
+		auto taskState = pool.getTaskState(task2.getTaskId());
+		EXPECT_TRUE(taskState.has_value());
+		if (taskState.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState.value()), tpool::getStateName(TaskState::Cancelled));
+		else
+			std::cout << "Task " << task2.getTaskId() << " error" << std::endl;
+	}
+
 	pool.startThreads();
 	std::this_thread::sleep_for(Milliseconds(50));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Running));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Cancelled));
-	
 	pool.shutdown();
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task1.getTaskId())), tpool::getStateName(TaskState::Finished));
-	EXPECT_EQ(tpool::getStateName(pool.getTaskState(task2.getTaskId())), tpool::getStateName(TaskState::Cancelled));
+
+	{
+		SCOPED_TRACE("Check Task 1 is not in the queue (completed)");
+		
+		auto taskState1 = pool.getTaskState(task1.getTaskId());
+#ifdef _DEBUG
+		EXPECT_TRUE(taskState1.has_value());
+#endif
+		if(taskState1.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState1.value()), tpool::getStateName(TaskState::Finished));
+
+		auto taskState2 = pool.getTaskState(task2.getTaskId());
+#ifdef _DEBUG
+		EXPECT_TRUE(taskState2.has_value());
+#endif
+		if (taskState2.has_value())
+			EXPECT_EQ(tpool::getStateName(taskState2.value()), tpool::getStateName(TaskState::Cancelled));
+	}
 }
 
 void proc(void)

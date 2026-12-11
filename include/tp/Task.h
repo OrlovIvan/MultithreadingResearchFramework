@@ -10,7 +10,9 @@ namespace tpool
 {
 	class TaskStateKey
 	{
-		friend class MutexBasedQueue;
+		friend class LockBasedQueue;
+		friend class LockFreeBasedQueue;
+		friend class BaseFIFOPolicy;
 		friend class Task;
 	private:
 		TaskStateKey() {};
@@ -51,6 +53,7 @@ namespace tpool
 			{
 				if (m_function)
 				{
+					setTaskState(TaskState::Running, {});
 					m_function();
 					setTaskState(TaskState::Finished, {});
 				}

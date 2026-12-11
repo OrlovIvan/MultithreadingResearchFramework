@@ -16,8 +16,8 @@ TEST(TestSettings, DISABLED_TestSettingsRead)
 		EXPECT_EQ(settings.threadCount, 8);
 		EXPECT_EQ(settings.profilerState, profiler::ProfilerState::Deactivated);
 		EXPECT_EQ(settings.startCondition, ThreadPoolCreationState::Running);
-		EXPECT_EQ(settings.queueSettings.priorityOneMaxQueueTimeMs, Milliseconds(50));
-		EXPECT_EQ(settings.queueSettings.customPolynomeCoefs.size(), 3);
-		EXPECT_DOUBLE_EQ(settings.queueSettings.customPolynomeCoefs.at(2), 3.3);
+		//EXPECT_EQ(settings.queueSettings.priorityOneMaxQueueTimeMs, Milliseconds(50));
+		//EXPECT_EQ(settings.queueSettings.customPolynomeCoefs.size(), 3);
+		//EXPECT_DOUBLE_EQ(settings.queueSettings.customPolynomeCoefs.at(2), 3.3);
 	}	 
 }
