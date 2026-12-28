@@ -5,6 +5,7 @@
 #include <iostream>
 #include <sstream>
 #include <chrono>
+#include <filesystem>
 #include "common/Common.h"
 
 namespace loggerNS
@@ -98,7 +99,17 @@ Distributes under GNU GENERAL PUBLIC LICENSE)---";
         // Constructor: Opens the log file in append mode
         Logger(const std::string& filename)
         {
-            logFile.open(filename.c_str(), std::ios::app);
+            std::string filenameLogFolder{std::filesystem::current_path().string()};
+            filenameLogFolder += "\\Logs";
+
+            // check if we already have the Logs folder and create if not
+            if (!std::filesystem::exists(filenameLogFolder))
+            {
+                std::filesystem::create_directory(filenameLogFolder);
+            }
+
+            filenameLogFolder += "\\" + filename;
+            logFile.open(filenameLogFolder.c_str(), std::ios::app);
             if (!logFile.is_open()) {
                 std::cerr << "Error opening log file." << std::endl;
             }

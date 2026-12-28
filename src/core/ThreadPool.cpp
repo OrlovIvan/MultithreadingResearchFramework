@@ -64,9 +64,13 @@ namespace tpool
 		if (m_poolProfiler.getState() == ProfilerState::Activated)
 			task.setProfilerPtr(&m_poolProfiler, {});
 
-		if (m_taskQueue->push(std::move(Task(task))))
-			return task.getTaskId();
-
+		uint8_t count{3};
+		while (count--)
+		{
+			if (m_taskQueue->push(std::move(Task(task))))
+				return task.getTaskId();
+			std::this_thread::sleep_for(Microseconds(10));
+		}
 		return 0;
 	}
 

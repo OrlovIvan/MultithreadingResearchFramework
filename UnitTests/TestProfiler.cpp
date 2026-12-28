@@ -34,8 +34,19 @@ void fillPool(ThreadPool& pool, std::vector<TaskID>& tasksIds, size_t taskCount)
 				std::this_thread::sleep_for(Microseconds(50));
 			};
 		Task task(funcObj);
-		pool.submit(task);
-		tasksIds.push_back(task.getTaskId());
+		int count{10};				// we will make 10 attempts to submit a task to a queue
+		while (count--)
+		{
+			if (pool.submit(task))
+			{
+				tasksIds.push_back(task.getTaskId());
+				break;
+			}
+			else if(count == 0)
+			{
+				std::cout << "Task submitting error!" << std::endl;
+			}
+		}
 	}
 }
 

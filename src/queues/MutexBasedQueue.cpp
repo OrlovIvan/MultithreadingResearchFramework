@@ -67,24 +67,14 @@ LockBasedQueue::LockBasedQueue(FIFOPolicy policy, size_t capacity) :
 
 bool LockBasedQueue::push(Task&& task)
 {
-	int counter{20};	// there will be 20 attempts to push the new task into a buffer (approx 0,2 seconds)
-	while (1)
+	std::lock_guard<std::mutex> lock(m_queueOperationMutex);
+	Task* taskPtr = &task;
+	if (m_fifoPolicy->push(std::move(task)))
 	{
-		{
-			std::lock_guard<std::mutex> lock(m_queueOperationMutex);
-			Task* taskPtr = &task;
-			if (m_fifoPolicy->push(std::move(task)))
-			{
-				//setTaskStatePtr(taskPtr, TaskState::Queued);	// make this task a new state
-				return true;
-			}
-			counter--;
-		}
-
-		if (counter == 0)
-			return false;
-		std::this_thread::sleep_for(Milliseconds(10));
+		return true;
 	}
+
+	return false;
 }
 
 std::optional<Task> LockBasedQueue::pop()
