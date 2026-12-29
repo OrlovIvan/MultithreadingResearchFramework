@@ -2,6 +2,8 @@
 
 #include <iostream>
 #include <sstream>
+#include <future>
+#include <any>
 #include "tp/CommonTaskStructs.h"
 #include "TaskIDGenerator.h"
 #include "profiler/Profiler.h"
@@ -80,10 +82,17 @@ namespace tpool
 		void setPriority(uint8_t priority, TaskPriorityKey key) { m_priority = priority; }
 		void setDescription(std::string description) { m_description = description; }
 
+		template <typename T>
+		void setResultFuture(std::shared_future<T> future);
+
+		template <typename T>
+		std::shared_future<T> getResultFuture();
+
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
 
 		std::function<void()>		m_function;
+		std::any					m_futureResult;
 		TaskID						m_taskId{};
 		uint8_t						m_priority{};
 		TaskState					m_state{ TaskState::None };
@@ -107,6 +116,55 @@ namespace tpool
 			{
 				std::invoke(f, args...);
 			};
+	}
+
+	template<typename T>
+	inline void Task::setResultFuture(std::shared_future<T> future)
+	{
+		m_futureResult = std::move(future);
+	}
+
+	template<typename T>
+	inline std::shared_future<T> Task::getResultFuture()
+	{
+		return std::any_cast<std::shared_future<T>>(m_futureResult);
+	}
+
+	template<typename Func, typename... Args>
+	auto makeTaskWithResult(uint8_t priority, Func&& function, Args&&... args)
+	{
+		using InvokedRes = std::invoke_result_t<Func, Args...>;
+		
+		auto promise_ptr = std::make_shared<std::promise<InvokedRes>>();
+		std::shared_future<InvokedRes> future = promise_ptr->get_future().share();
+
+		auto wrapper_callable = [f = std::forward<Func>(function),
+			...args = std::forward<Args>(args),
+			promise_ptr]() mutable
+			{
+				try
+				{
+					if constexpr (std::is_void_v<InvokedRes>)
+					{
+						std::invoke(f, args...);
+						promise_ptr->set_value();
+					}
+					else
+					{
+						InvokedRes result = std::invoke(f, args...);
+						promise_ptr->set_value(result);
+					}
+				}
+				catch (...)
+				{
+					promise_ptr->set_exception(std::current_exception());
+				}
+			};
+
+		Task task(priority, std::move(wrapper_callable));
+		task.setResultFuture(future);
+
+		return std::make_pair(std::move(task), std::move(future));
 	}
 
 } //namespace tpool

@@ -425,3 +425,54 @@ TEST(TestThreadPool, DISABLED_CPUThreadAffinity)
 		EXPECT_FALSE(pool.isAffnitySet());
 	}
 }
+
+TEST(TestThreadPool, TestTaskWithResult)
+{
+	auto funcObj = [&](double a, double b)
+		{
+			return a+b;
+		};
+	double a = 1.0;
+	auto [task1, task1ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//1,2
+	auto [task2, task2ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//3,4
+	auto [task3, task3ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//5,6
+	auto [task4, task4ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//7,8
+	auto [task5, task5ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//9,10
+	auto [task6, task6ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//11,12
+	auto [task7, task7ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//13,14
+
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended,
+		.profilerState = TPProfilerState });
+
+	pool.submit(task1);
+	pool.submit(task2);
+	pool.submit(task3);
+	pool.submit(task4);
+	pool.submit(task5);
+	pool.submit(task6);
+	pool.submit(task7);
+	pool.startThreads();
+	std::this_thread::sleep_for(Milliseconds(10));
+
+	EXPECT_DOUBLE_EQ(task1ResultFuture.get(), 3.0);
+	EXPECT_DOUBLE_EQ(task1.getResultFuture<double>().get(), 3.0);
+
+	EXPECT_DOUBLE_EQ(task2ResultFuture.get(), 7.0);
+	EXPECT_DOUBLE_EQ(task2.getResultFuture<double>().get(), 7.0);
+
+	EXPECT_DOUBLE_EQ(task3ResultFuture.get(), 11.0);
+	EXPECT_DOUBLE_EQ(task3.getResultFuture<double>().get(), 11.0);
+
+	EXPECT_DOUBLE_EQ(task4ResultFuture.get(), 15.0);
+	EXPECT_DOUBLE_EQ(task4.getResultFuture<double>().get(), 15.0);
+
+	EXPECT_DOUBLE_EQ(task5ResultFuture.get(), 19.0);
+	EXPECT_DOUBLE_EQ(task5.getResultFuture<double>().get(), 19.0);
+
+	EXPECT_DOUBLE_EQ(task6ResultFuture.get(), 23.0);
+	EXPECT_DOUBLE_EQ(task6.getResultFuture<double>().get(), 23.0);
+
+	EXPECT_DOUBLE_EQ(task7ResultFuture.get(), 27.0);
+	EXPECT_DOUBLE_EQ(task7.getResultFuture<double>().get(), 27.0);
+}

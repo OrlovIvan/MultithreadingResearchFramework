@@ -90,3 +90,22 @@ TEST(TestTask, TestTaskArgs)
 	std::this_thread::sleep_for(Milliseconds(10));
 	EXPECT_EQ(value, 2);
 }
+
+double testDoubleFunc(double a, double b)
+{
+	return a + b;
+}
+
+TEST(TestTask, TestTaskResult)
+{
+	const std::string desc{ "Task with result" };
+	auto [taskWithResult, resultFuture] = tpool::makeTaskWithResult(0, testDoubleFunc, 1.0, 2.0);
+	taskWithResult.setDescription(desc);
+	
+	EXPECT_EQ(taskWithResult.getDescription(), desc);
+	taskWithResult.run();
+	std::this_thread::sleep_for(Milliseconds(10));
+
+	EXPECT_DOUBLE_EQ(resultFuture.get(), 3.0);
+	EXPECT_DOUBLE_EQ(taskWithResult.getResultFuture<double>().get(), 3.0);
+}
