@@ -130,6 +130,8 @@ namespace tpool
 		return std::any_cast<std::shared_future<T>>(m_futureResult);
 	}
 
+	// inputs: priority, function and its arguments
+	// output: pair of a task object and a shared future for getting task result
 	template<typename Func, typename... Args>
 	auto makeTaskWithResult(uint8_t priority, Func&& function, Args&&... args)
 	{
