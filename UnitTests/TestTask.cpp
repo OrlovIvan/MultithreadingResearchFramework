@@ -16,7 +16,8 @@ TEST(TestTask, TestTaskDescription)
 {
 	auto funcObj = [&]() {return;};
 	std::string description{ "Test task" };
-	Task task(0, funcObj, description);
+	Task task(0, funcObj);
+	task.setDescription(description);
 	EXPECT_EQ(task.getState(), TaskState::Created);
 	EXPECT_EQ(task.getDescription(), description);
 }
@@ -62,4 +63,30 @@ TEST(TestTask, TestTaskId)
 	auto funcObj = [&]() {return;};
 	Task task(0, funcObj);
 	EXPECT_NE(task.getTaskId(), 0);
+}
+
+void testFunc(int* val)
+{
+	(*val)++;
+	return;
+}
+
+TEST(TestTask, TestTaskArgs)
+{
+	auto funcObjArgs = [](int* val) {
+		(*val)++;
+		return;
+		};
+	int value = 0;
+	Task task1(0, funcObjArgs, &value);
+	EXPECT_NE(task1.getTaskId(), 0);
+	task1.run();
+	std::this_thread::sleep_for(Milliseconds(10));
+	EXPECT_EQ(value, 1);
+
+	Task task2(0, testFunc, &value);
+	EXPECT_NE(task2.getTaskId(), 0);
+	task2.run();
+	std::this_thread::sleep_for(Milliseconds(10));
+	EXPECT_EQ(value, 2);
 }

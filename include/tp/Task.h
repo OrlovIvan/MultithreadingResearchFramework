@@ -28,10 +28,10 @@ namespace tpool
 	class Task
 	{
 	public:
-		Task(uint8_t priority, std::function<void()> function, std::string description = "");
+		Task(uint8_t priority, std::function<void()> function);
 
-		//template <typename Func, typename... Args>
-		//Task(uint8_t priority, Func&& function, Args&&... args, std::string description = "");
+		template <typename Func, typename... Args>
+		Task(uint8_t priority, Func&& function, Args&&... args);
 
 		Task(const Task&);
 		Task(Task&&) = default;
@@ -78,6 +78,7 @@ namespace tpool
 		void setTaskState(TaskState state, TaskStateKey key);
 		void setProfilerPtr(profiler::Profiler* ptr, profiler::ProfilerKey key) { m_profiler = ptr; }
 		void setPriority(uint8_t priority, TaskPriorityKey key) { m_priority = priority; }
+		void setDescription(std::string description) { m_description = description; }
 
 	private:
 		Task() = default;		// make default constructor inaccessible to avoid creation of an empty Task
@@ -94,5 +95,18 @@ namespace tpool
 	};
 
 	std::string getStateName(TaskState state);
+
+	template<typename Func, typename... Args>
+	inline Task::Task(uint8_t priority, Func&& function, Args&&... args) :
+		m_priority(priority)
+	{
+		m_taskId = TaskIDGenerator::instance()->getId();
+		m_createdTime = common::SystemClock::now();
+		setTaskState(TaskState::Created, {});
+		m_function = [f = std::forward<Func>(function), ...args = std::forward<Args>(args)]() mutable
+			{
+				std::invoke(f, args...);
+			};
+	}
 
 } //namespace tpool
