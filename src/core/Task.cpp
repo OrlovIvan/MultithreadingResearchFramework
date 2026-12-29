@@ -4,8 +4,8 @@
 using namespace tpool;
 using namespace common;
 
-Task::Task(std::function<void()> function, uint8_t priority, std::string description)
-    : m_function(std::move(function)), m_priority(priority), m_description(description)
+Task::Task(uint8_t priority, std::function<void()> function)
+    : m_priority(priority), m_function(std::move(function))
 {
 	m_taskId = TaskIDGenerator::instance()->getId();
 	m_createdTime = SystemClock::now();

@@ -86,14 +86,14 @@ TEST(TestThreadPool, TestThreadPoolTaskPush)
 {
 	ThreadPool poolStopped(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 	auto funcObj = [&]() {return;};
-	Task task1(funcObj);
+	Task task1(0, funcObj);
 
 	EXPECT_EQ(poolStopped.getQueueSize(), 0);
 
 	poolStopped.submit(task1);
 	EXPECT_EQ(poolStopped.getQueueSize(), 1);
 
-	Task task2(funcObj);
+	Task task2(0, funcObj);
 	poolStopped.submit(task2);
 	EXPECT_EQ(poolStopped.getQueueSize(), 2);
 	poolStopped.startThreads();
@@ -115,7 +115,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 		val1++;
 		std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task1(funcObj1);
+	Task task1(0, funcObj1);
 	pool.submit(task1);
 
 	auto funcObj2 = [&]()
@@ -123,7 +123,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 			val2++;
 			std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task2(funcObj2);
+	Task task2(0, funcObj2);
 	pool.submit(task1);
 
 	auto funcObj3 = [&]()
@@ -131,7 +131,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 			val3++;
 			std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task3(funcObj3);
+	Task task3(0, funcObj3);
 	pool.submit(task3);
 
 	auto funcObj4 = [&]()
@@ -139,7 +139,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 			val4++;
 			std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task4(funcObj4);
+	Task task4(0, funcObj4);
 	pool.submit(task4);
 
 	pool.startThreads();
@@ -163,7 +163,7 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 			std::this_thread::sleep_for(Milliseconds(100));
 			return;
 		};
-	Task task1(funcObj);
+	Task task1(0, funcObj);
 	Task task1copy(task1);
 	EXPECT_EQ(task1copy.getTaskId(), task1.getTaskId());
 
@@ -230,8 +230,8 @@ TEST(TestThreadPool, TestTaskFinishedAndFailed)
 			return;
 		};
 
-	Task task1(funcObjThrow);
-	Task task2(funcObjSuccess);
+	Task task1(0, funcObjThrow);
+	Task task2(0, funcObjSuccess);
 
 	ThreadPool pool(ThreadPoolSettings{
 		.startCondition = ThreadPoolCreationState::Suspended,
@@ -298,8 +298,8 @@ TEST(TestThreadPool, TestCancelTask)
 			return;
 		};
 
-	Task task1(funcObj);
-	Task task2(funcObj2);
+	Task task1(0, funcObj);
+	Task task2(0, funcObj2);
 
 	ThreadPool pool(ThreadPoolSettings{
 		.startCondition = ThreadPoolCreationState::Suspended,
@@ -370,14 +370,14 @@ void proc(void)
 
 TEST(TestThreadPool, DISABLED_CPUThreadAffinity)
 {
-	Task task1(proc);
-	Task task2(proc);
-	Task task3(proc);
-	Task task4(proc);
-	Task task5(proc);
-	Task task6(proc);
-	Task task7(proc);
-	Task task8(proc);
+	Task task1(0, proc);
+	Task task2(0, proc);
+	Task task3(0, proc);
+	Task task4(0, proc);
+	Task task5(0, proc);
+	Task task6(0, proc);
+	Task task7(0, proc);
+	Task task8(0, proc);
 
 	{
 		SCOPED_TRACE("Creating ThreadPool with threads affinity 8 threads");
@@ -424,4 +424,55 @@ TEST(TestThreadPool, DISABLED_CPUThreadAffinity)
 		pool.shutdown();
 		EXPECT_FALSE(pool.isAffnitySet());
 	}
+}
+
+TEST(TestThreadPool, TestTaskWithResult)
+{
+	auto funcObj = [&](double a, double b)
+		{
+			return a+b;
+		};
+	double a = 1.0;
+	auto [task1, task1ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//1,2
+	auto [task2, task2ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//3,4
+	auto [task3, task3ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//5,6
+	auto [task4, task4ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//7,8
+	auto [task5, task5ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//9,10
+	auto [task6, task6ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//11,12
+	auto [task7, task7ResultFuture] = tpool::makeTaskWithResult(0, funcObj, a++, a++);	//13,14
+
+	ThreadPool pool(ThreadPoolSettings{
+		.startCondition = ThreadPoolCreationState::Suspended,
+		.profilerState = TPProfilerState });
+
+	pool.submit(task1);
+	pool.submit(task2);
+	pool.submit(task3);
+	pool.submit(task4);
+	pool.submit(task5);
+	pool.submit(task6);
+	pool.submit(task7);
+	pool.startThreads();
+	std::this_thread::sleep_for(Milliseconds(10));
+
+	EXPECT_DOUBLE_EQ(task1ResultFuture.get(), 3.0);
+	EXPECT_DOUBLE_EQ(task1.getResultFuture<double>().get(), 3.0);
+
+	EXPECT_DOUBLE_EQ(task2ResultFuture.get(), 7.0);
+	EXPECT_DOUBLE_EQ(task2.getResultFuture<double>().get(), 7.0);
+
+	EXPECT_DOUBLE_EQ(task3ResultFuture.get(), 11.0);
+	EXPECT_DOUBLE_EQ(task3.getResultFuture<double>().get(), 11.0);
+
+	EXPECT_DOUBLE_EQ(task4ResultFuture.get(), 15.0);
+	EXPECT_DOUBLE_EQ(task4.getResultFuture<double>().get(), 15.0);
+
+	EXPECT_DOUBLE_EQ(task5ResultFuture.get(), 19.0);
+	EXPECT_DOUBLE_EQ(task5.getResultFuture<double>().get(), 19.0);
+
+	EXPECT_DOUBLE_EQ(task6ResultFuture.get(), 23.0);
+	EXPECT_DOUBLE_EQ(task6.getResultFuture<double>().get(), 23.0);
+
+	EXPECT_DOUBLE_EQ(task7ResultFuture.get(), 27.0);
+	EXPECT_DOUBLE_EQ(task7.getResultFuture<double>().get(), 27.0);
 }

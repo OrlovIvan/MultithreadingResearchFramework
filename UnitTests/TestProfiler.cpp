@@ -33,7 +33,7 @@ void fillPool(ThreadPool& pool, std::vector<TaskID>& tasksIds, size_t taskCount)
 			{
 				std::this_thread::sleep_for(Microseconds(50));
 			};
-		Task task(funcObj);
+		Task task(0, funcObj);
 		int count{10};				// we will make 10 attempts to submit a task to a queue
 		while (count--)
 		{

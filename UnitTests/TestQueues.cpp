@@ -10,7 +10,7 @@ using namespace profiler;
 void checkTaskDescription(BaseTaskQueuePtr queue)
 {
 	auto funcObj = [&]() {return;};
-	Task task(funcObj);
+	Task task(0, funcObj);
 	TaskID id = task.getTaskId();
 
 	EXPECT_EQ(queue->size(), 0);
@@ -26,7 +26,7 @@ void checkTaskDescription(BaseTaskQueuePtr queue)
 		EXPECT_EQ(opTask.value().getState(), TaskState::Queued);
 	}
 
-	Task task1(funcObj);
+	Task task1(0, funcObj);
 	TaskID id1 = task1.getTaskId();
 	queue->push(std::move(task1));
 	EXPECT_EQ(queue->size(), 1);
@@ -79,7 +79,7 @@ void createAndSubmitTasks(ThreadPool& pool, std::vector<TaskID>& tasksIds, uint1
 			{
 				std::this_thread::sleep_for(Microseconds(50));
 			};
-		Task task(funcObj);
+		Task task(0, funcObj);
 		pool.submit(task);
 		tasksIds.push_back(task.getTaskId());
 	}
