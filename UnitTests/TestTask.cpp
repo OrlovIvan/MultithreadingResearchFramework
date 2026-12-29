@@ -16,7 +16,7 @@ TEST(TestTask, TestTaskDescription)
 {
 	auto funcObj = [&]() {return;};
 	std::string description{ "Test task" };
-	Task task(funcObj, 0, description);
+	Task task(0, funcObj, description);
 	EXPECT_EQ(task.getState(), TaskState::Created);
 	EXPECT_EQ(task.getDescription(), description);
 }
@@ -24,17 +24,17 @@ TEST(TestTask, TestTaskDescription)
 TEST(TestTask, TestTaskState)
 {
 	auto funcObj = [&]() {return;};
-	Task task(funcObj);
+	Task task(0, funcObj);
 	EXPECT_EQ(task.getState(), TaskState::Created);
 }
 
 TEST(TestTask, TestTaskPriority)
 {
 	auto funcObj = [&]() {return;};
-	Task task1(funcObj);
+	Task task1(0, funcObj);
 	EXPECT_EQ(task1.getPriority(), 0);
 
-	Task task2(funcObj, 1);
+	Task task2(1, funcObj);
 	EXPECT_EQ(task2.getPriority(), 1);
 
 	EXPECT_TRUE(task1 < task2);
@@ -48,7 +48,7 @@ TEST(TestTask, TestFunctionWork)
 			testVal++;
 			return;
 		};
-	Task task(funcObj);
+	Task task(0, funcObj);
 	
 	task.run();				// eplicit task running
 	EXPECT_EQ(testVal, 1);
@@ -60,6 +60,6 @@ TEST(TestTask, TestFunctionWork)
 TEST(TestTask, TestTaskId)
 {
 	auto funcObj = [&]() {return;};
-	Task task(funcObj);
+	Task task(0, funcObj);
 	EXPECT_NE(task.getTaskId(), 0);
 }

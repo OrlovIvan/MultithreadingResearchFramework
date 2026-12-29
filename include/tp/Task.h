@@ -28,7 +28,11 @@ namespace tpool
 	class Task
 	{
 	public:
-		Task(std::function<void()> function, uint8_t priority = 0, std::string description = "");
+		Task(uint8_t priority, std::function<void()> function, std::string description = "");
+
+		//template <typename Func, typename... Args>
+		//Task(uint8_t priority, Func&& function, Args&&... args, std::string description = "");
+
 		Task(const Task&);
 		Task(Task&&) = default;
 		Task& operator=(const Task&) = default;

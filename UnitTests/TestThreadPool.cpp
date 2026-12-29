@@ -86,14 +86,14 @@ TEST(TestThreadPool, TestThreadPoolTaskPush)
 {
 	ThreadPool poolStopped(ThreadPoolSettings{ .startCondition = ThreadPoolCreationState::Suspended });
 	auto funcObj = [&]() {return;};
-	Task task1(funcObj);
+	Task task1(0, funcObj);
 
 	EXPECT_EQ(poolStopped.getQueueSize(), 0);
 
 	poolStopped.submit(task1);
 	EXPECT_EQ(poolStopped.getQueueSize(), 1);
 
-	Task task2(funcObj);
+	Task task2(0, funcObj);
 	poolStopped.submit(task2);
 	EXPECT_EQ(poolStopped.getQueueSize(), 2);
 	poolStopped.startThreads();
@@ -115,7 +115,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 		val1++;
 		std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task1(funcObj1);
+	Task task1(0, funcObj1);
 	pool.submit(task1);
 
 	auto funcObj2 = [&]()
@@ -123,7 +123,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 			val2++;
 			std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task2(funcObj2);
+	Task task2(0, funcObj2);
 	pool.submit(task1);
 
 	auto funcObj3 = [&]()
@@ -131,7 +131,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 			val3++;
 			std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task3(funcObj3);
+	Task task3(0, funcObj3);
 	pool.submit(task3);
 
 	auto funcObj4 = [&]()
@@ -139,7 +139,7 @@ TEST(TestThreadPool, TestThreadPoolTaskRun)
 			val4++;
 			std::this_thread::sleep_for(Microseconds(50));
 		};
-	Task task4(funcObj4);
+	Task task4(0, funcObj4);
 	pool.submit(task4);
 
 	pool.startThreads();
@@ -163,7 +163,7 @@ TEST(TestThreadPool, TestTaskIdSubmitted)
 			std::this_thread::sleep_for(Milliseconds(100));
 			return;
 		};
-	Task task1(funcObj);
+	Task task1(0, funcObj);
 	Task task1copy(task1);
 	EXPECT_EQ(task1copy.getTaskId(), task1.getTaskId());
 
@@ -230,8 +230,8 @@ TEST(TestThreadPool, TestTaskFinishedAndFailed)
 			return;
 		};
 
-	Task task1(funcObjThrow);
-	Task task2(funcObjSuccess);
+	Task task1(0, funcObjThrow);
+	Task task2(0, funcObjSuccess);
 
 	ThreadPool pool(ThreadPoolSettings{
 		.startCondition = ThreadPoolCreationState::Suspended,
@@ -298,8 +298,8 @@ TEST(TestThreadPool, TestCancelTask)
 			return;
 		};
 
-	Task task1(funcObj);
-	Task task2(funcObj2);
+	Task task1(0, funcObj);
+	Task task2(0, funcObj2);
 
 	ThreadPool pool(ThreadPoolSettings{
 		.startCondition = ThreadPoolCreationState::Suspended,
@@ -370,14 +370,14 @@ void proc(void)
 
 TEST(TestThreadPool, DISABLED_CPUThreadAffinity)
 {
-	Task task1(proc);
-	Task task2(proc);
-	Task task3(proc);
-	Task task4(proc);
-	Task task5(proc);
-	Task task6(proc);
-	Task task7(proc);
-	Task task8(proc);
+	Task task1(0, proc);
+	Task task2(0, proc);
+	Task task3(0, proc);
+	Task task4(0, proc);
+	Task task5(0, proc);
+	Task task6(0, proc);
+	Task task7(0, proc);
+	Task task8(0, proc);
 
 	{
 		SCOPED_TRACE("Creating ThreadPool with threads affinity 8 threads");
