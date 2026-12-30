@@ -18,7 +18,7 @@ namespace tpool
 	ThreadPool::ThreadPool(ThreadPoolSettings settings)
 		: m_settings(settings),
 		m_poolProfiler(settings.profilerState, {}),
-		m_taskScheduler(settings.taskSchedulingPolicy)
+		m_taskScheduler(settings.taskSchedulingPolicy, settings.queueSettings, settings.threadCount)
 	{	
 		if (!Logger::isLoggerInitialized())
 		{
@@ -33,10 +33,7 @@ namespace tpool
 			CriticalLog(threadNumError);
 		}
 
-		createQueue(m_taskQueue, settings.queueSettings);
-		m_taskScheduler.setTaskQueue(m_taskQueue);
-
-		for (size_t i = 0;i < settings.threadCount; ++i)
+		for (auto i = 0;i < settings.threadCount; ++i)
 		{
 			m_workers.emplace_back(std::move(new Worker(&ThreadPool::workThreadLoop, this, m_stopSource.get_token())));
 		}
@@ -67,7 +64,7 @@ namespace tpool
 		uint8_t count{3};
 		while (count--)
 		{
-			if (m_taskQueue->push(std::move(Task(task))))
+			if(m_taskScheduler.submit(std::move(Task(task))))
 				return task.getTaskId();
 			std::this_thread::sleep_for(Microseconds(10));
 		}
@@ -103,7 +100,8 @@ namespace tpool
 			if (m_workers.empty())
 				break;
 
-			while (!m_taskQueue->empty())
+			//while (!m_taskQueue->empty())
+			while (!m_taskScheduler.taskQueueEmpty())
 			{
 				std::this_thread::sleep_for(Milliseconds(500));
 			}
@@ -136,7 +134,7 @@ namespace tpool
 		
 #ifdef _DEBUG
 		std::ostringstream s;
-		s << "Queue size(): " << m_taskQueue->size() << std::endl;
+		s << "Queue size(): " << m_taskScheduler.taskQueueSize() << std::endl;
 		DebugLog(s.str());
 #endif
 		m_shutdownTimePoint = HighResClock::now();
@@ -201,7 +199,7 @@ namespace tpool
 
 		while (!stopToken.stop_requested())
 		{
-			if (auto task = m_taskQueue->pop(); task.has_value())
+			if (auto task = m_taskScheduler.pop(); task.has_value())
 			{
 				Task& taskObj = task.value();
 				if(taskObj.getState() != TaskState::Cancelled)
@@ -222,22 +220,20 @@ namespace tpool
 
 	const TaskQueueType ThreadPool::getQueueType() const
 	{
-		if (m_taskQueue != nullptr)
-			return m_taskQueue->getQueueType();
-		return TaskQueueType::NoType;
+		return m_taskScheduler.taskQueueType();
 	}
 
 	std::optional<TaskState> ThreadPool::getTaskState(TaskID id)
 	{
 		if (m_poolProfiler.getState() == profiler::ProfilerState::Deactivated)
-			return m_taskQueue->getTaskState(id);
+			return m_taskScheduler.getTaskState(id);
 		else
 			return m_poolProfiler.getTaskState(id);
 	}
 
 	bool ThreadPool::cancelTask(TaskID id)
 	{
-		return m_taskQueue->erase(id);
+		return m_taskScheduler.erase(id);
 	}
 
 	void ThreadPool::pushToLog(const Task& task)

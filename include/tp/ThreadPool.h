@@ -6,7 +6,7 @@
 #include <chrono>
 #include <expected>
 #include "Task.h"
-#include "tp/QueueCreator.h"
+//#include "tp/QueueCreator.h"
 #include "logger/Logger.h"
 #include "Settings.h"
 #include "tp/Worker.h"
@@ -41,7 +41,7 @@ namespace tpool
 	*/
 	struct ThreadPoolSettings
 	{
-		size_t							threadCount{ std::thread::hardware_concurrency() };
+		unsigned int					threadCount{ std::thread::hardware_concurrency() };
 		QueueSettings					queueSettings;
 		ThreadPoolCreationState			startCondition{ ThreadPoolCreationState::Running };
 		profiler::ProfilerState			profilerState{ profiler::ProfilerState::Deactivated };
@@ -58,8 +58,8 @@ namespace tpool
 			size_t getThreadsCount() const { return m_workers.size(); }
 			const ThreadPoolSettings getSettings() const { return m_settings; }
 			const TaskQueueType getQueueType() const;
-			const common::FIFOPolicy getFIFOPolicy() const { return m_taskQueue->getPolicy(); }
-			const size_t getQueueSize() const { return m_taskQueue->size(); }
+			const common::FIFOPolicy getFIFOPolicy() const { return m_taskScheduler.getFIFOPolicy(); }
+			const size_t getQueueSize() const { return m_taskScheduler.getTaskQueueSize(); }
 #ifdef _DEBUG
 			size_t getMaxQueueSize() const { return m_taskQueue->getMaxSize(); }
 #endif
@@ -89,7 +89,6 @@ namespace tpool
 			std::mutex							m_logMutex;
 			ThreadPoolSettings					m_settings;
 
-			BaseTaskQueuePtr					m_taskQueue;
 			TaskScheduler						m_taskScheduler;
 
 			std::stop_source					m_stopSource;

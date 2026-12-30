@@ -2,6 +2,7 @@
 #include "tp/Settings.h"
 #include "tp/Task.h"
 #include "tp/BaseTaskQueue.h"
+#include "tp/QueueCreator.h"
 
 namespace tpool
 {
@@ -15,13 +16,18 @@ namespace tpool
 	class TaskScheduler
 	{
 	public:
-		TaskScheduler(TaskPushSchedulingPolicy policy)
-			: m_pushSchedulingPolicy(policy)
-		{}
+		TaskScheduler(TaskPushSchedulingPolicy policy, const QueueSettings& queueSettings, unsigned int workerCount);
 
-		void setTaskQueue(BaseTaskQueuePtr taskQueuePtr) { m_taskQueue = taskQueuePtr; }
 		bool submit(Task&& task);
 		std::optional<Task> pop();
+		bool taskQueueEmpty() const { return m_taskQueue->empty(); }
+		size_t taskQueueSize() const { return m_taskQueue->size(); }
+		const common::FIFOPolicy getFIFOPolicy() const { return m_taskQueue->getPolicy(); }
+		const size_t getTaskQueueSize() const { return m_taskQueue->size(); }
+		
+		const TaskQueueType taskQueueType() const;
+		std::optional<TaskState> getTaskState(TaskID id);
+		bool erase(TaskID id);
 
 	private:
 		TaskScheduler() = delete;

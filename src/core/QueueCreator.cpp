@@ -4,7 +4,7 @@
 //#include "tp/SimplePriorityTaskQueue.h"
 //#include "tp/GrowingPriorityTaskQueue.h"
 
-void tpool::createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings)
+void tpool::createQueue(BaseTaskQueuePtr& ptr, const QueueSettings& queueSettings)
 {
 	/*switch (queueSettings.queueType)
 	{

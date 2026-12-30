@@ -139,6 +139,7 @@
     <ClInclude Include="..\include\tp\BaselineFIFOPolicyAtomic.h" />
     <ClInclude Include="..\include\tp\BaseTaskQueue.h" />
     <ClInclude Include="..\include\tp\CommonTaskStructs.h" />
+    <ClInclude Include="..\include\tp\FIFOPerWorkerPolicy.h" />
     <ClInclude Include="..\include\tp\MutexBasedQueue.h" />
     <ClInclude Include="..\include\tp\PriorityFIFOPolicy.h" />
     <ClInclude Include="..\include\tp\QueueCreator.h" />
@@ -163,6 +164,7 @@
     <ClCompile Include="..\src\core\Worker.cpp" />
     <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOPolicy.cpp" />
     <ClCompile Include="..\src\FIFOpolicies\BaselineFIFOPolicyAtomic.cpp" />
+    <ClCompile Include="..\src\FIFOpolicies\FIFOPerWorkerPolicy.cpp" />
     <ClCompile Include="..\src\FIFOpolicies\PriorityFIFOPolicy.cpp" />
     <ClCompile Include="..\src\profiling\Profiler.cpp" />
     <ClCompile Include="..\src\queues\AtomicBasedQueue.cpp" />

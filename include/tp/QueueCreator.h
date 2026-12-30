@@ -15,5 +15,5 @@ namespace tpool
 		PolynomeCoefficients				customPolynomeCoefs;*/
 	};
 
-	void createQueue(BaseTaskQueuePtr& ptr, QueueSettings queueSettings);
+	void createQueue(BaseTaskQueuePtr& ptr, const QueueSettings& queueSettings);
 }
