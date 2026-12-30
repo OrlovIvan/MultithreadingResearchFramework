@@ -19,5 +19,5 @@ Profiling and benchmarking tools represent the results and can compare them with
 
 # Participation in the project
 If you are interested in the project and want to contribute, feel free to ask.
-The only rule for this is: *No AI. Only human-made code*.
+The only rule for this is: **No AI. Only human-made code**.
 Let's create something great together!
