@@ -82,7 +82,7 @@ namespace tpool
 
 		private:
 			bool setThreadsAffinity();
-			void workThreadLoop(std::stop_token stopToken);
+			void workThreadLoop(std::stop_token stopToken, unsigned int workerIndex);
 			void pushToLog(const Task& task);
 
 			std::vector<WorkerPtr>				m_workers;

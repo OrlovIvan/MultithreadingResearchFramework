@@ -4,7 +4,9 @@
 //#include "tp/SimplePriorityTaskQueue.h"
 //#include "tp/GrowingPriorityTaskQueue.h"
 
-void tpool::createQueue(BaseTaskQueuePtr& ptr, const QueueSettings& queueSettings)
+using namespace common;
+
+void tpool::createQueue(BaseTaskQueuePtrVector& queueVector, const QueueSettings& queueSettings, unsigned int workerCount)
 {
 	/*switch (queueSettings.queueType)
 	{
@@ -21,13 +23,28 @@ void tpool::createQueue(BaseTaskQueuePtr& ptr, const QueueSettings& queueSetting
 		// TODO:
 		break;
 	}*/
-	switch (queueSettings.queueType)
+
+	// if we have a policy that demands many queues (each one for each worker)
+	auto queuesCount{ 1 };
+	if (queueSettings.fifoPolicy >= FIFOPolicy::manyQueues)
 	{
-	case TaskQueueType::LockBased:
-		ptr = std::make_shared<LockBasedQueue>(queueSettings.fifoPolicy, queueSettings.capacity);
-		break;
-	case TaskQueueType::LockFreeBased:
-		ptr = std::make_shared<LockFreeBasedQueue>(queueSettings.fifoPolicy, queueSettings.capacity);
-		break;
+		queuesCount = workerCount;
+	}
+
+	queueVector.resize(queuesCount);
+
+	for (auto i = 0; i < queuesCount; ++i)
+	{
+		BaseTaskQueuePtr ptr;
+		switch (queueSettings.queueType)
+		{
+		case TaskQueueType::LockBased:
+			ptr = std::make_shared<LockBasedQueue>(queueSettings.fifoPolicy, queueSettings.capacity);
+			break;
+		case TaskQueueType::LockFreeBased:
+			ptr = std::make_shared<LockFreeBasedQueue>(queueSettings.fifoPolicy, queueSettings.capacity);
+			break;
+		}
+		queueVector[i] = ptr;
 	}
 }

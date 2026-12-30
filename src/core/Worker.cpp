@@ -5,8 +5,9 @@ using namespace tpool;
 
 namespace tpool
 {
-	Worker::Worker(funcPtr funcPtr, ThreadPool* tpool, std::stop_token token) :
-		m_thread(funcPtr, tpool, token)
+	Worker::Worker(TheadLoopFunctionPtr funcPtr, ThreadPool* tpool, std::stop_token token, unsigned int index) :
+		m_index(index),
+		m_thread(funcPtr, tpool, token, m_index)
 	{
 	}
 

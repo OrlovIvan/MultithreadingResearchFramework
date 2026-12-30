@@ -3,6 +3,7 @@
 #include "tp/BaselineFIFOPolicyAtomic.h"
 //#include "tp/PriorityFIFOPolicy.h"
 //#include "tp/StrictFIFOPolicy.h"
+#include "tp/FIFOPerWorkerPolicy.h"
 
 using namespace tpool;
 using namespace common;
@@ -46,6 +47,8 @@ LockFreeBasedQueue::LockFreeBasedQueue(FIFOPolicy policy, size_t capacity) :
 
 	case eachWorkerFIFO:
 	{
+		//m_fifoPolicy = std::make_unique<FIFOPerWorkerPolicyAtomic>();
+		//m_fifoPolicy->setTaskBufferPtr(&m_atomicBuffer);
 	}
 	break;
 

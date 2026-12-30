@@ -53,21 +53,41 @@ TEST(TestQueue, TestTaskDescription)
 	{
 		SCOPED_TRACE("LockBased queue");
 		QueueSettings queueSettings{ .queueType = TaskQueueType::LockBased };
-		BaseTaskQueuePtr queue;
-		createQueue(queue, queueSettings);
-		EXPECT_EQ(queue->getQueueType(), TaskQueueType::LockBased);
-		EXPECT_EQ(queue->getPolicy(), FIFOPolicy::baselineFIFO);	// check default value
-		checkTaskDescription(queue);
+		BaseTaskQueuePtrVector queueVec;
+		createQueue(queueVec, queueSettings, 2);
+		EXPECT_FALSE(queueVec.empty());
+
+		//BaselineFIFO policy (default value) should create only 1 queue on index 0
+		EXPECT_EQ(queueVec[0]->getQueueType(), TaskQueueType::LockBased);
+		EXPECT_EQ(queueVec[0]->getPolicy(), FIFOPolicy::baselineFIFO);	// check default value
+		checkTaskDescription(queueVec[0]);
+	}
+
+	{
+		SCOPED_TRACE("2 LockBased queues on FIFOPolicy::manyQueues");
+		QueueSettings queueSettings{ .queueType = TaskQueueType::LockBased, .fifoPolicy = FIFOPolicy::eachWorkerFIFO };
+		BaseTaskQueuePtrVector queueVec;
+		createQueue(queueVec, queueSettings, 2);
+		EXPECT_EQ(queueVec.size(), 2);
+
+		//BaselineFIFO policy (default value) should create only 1 queue on index 0
+		EXPECT_EQ(queueVec[0]->getQueueType(), TaskQueueType::LockBased);
+		EXPECT_EQ(queueVec[0]->getPolicy(), FIFOPolicy::eachWorkerFIFO);	// check default value
+		checkTaskDescription(queueVec[0]);
+
+		EXPECT_EQ(queueVec[1]->getQueueType(), TaskQueueType::LockBased);
+		EXPECT_EQ(queueVec[1]->getPolicy(), FIFOPolicy::eachWorkerFIFO);	// check default value
+		checkTaskDescription(queueVec[1]);
 	}
 	
 	{
 		SCOPED_TRACE("LockFreeBased queue");
 		QueueSettings queueSettings{ .queueType = TaskQueueType::LockFreeBased };
-		BaseTaskQueuePtr queue;
-		createQueue(queue, queueSettings);
-		EXPECT_EQ(queue->getQueueType(), TaskQueueType::LockFreeBased);
-		EXPECT_EQ(queue->getPolicy(), FIFOPolicy::baselineFIFO);	// check default value
-		checkTaskDescription(queue);
+		BaseTaskQueuePtrVector queueVec;
+		createQueue(queueVec, queueSettings, 2);
+		EXPECT_EQ(queueVec[0]->getQueueType(), TaskQueueType::LockFreeBased);
+		EXPECT_EQ(queueVec[0]->getPolicy(), FIFOPolicy::baselineFIFO);	// check default value
+		checkTaskDescription(queueVec[0]);
 	}
 }
 

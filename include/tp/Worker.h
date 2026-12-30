@@ -13,12 +13,12 @@ namespace tpool
 		WorkerKey() {};
 	};
 
-	using funcPtr = void (ThreadPool::*)(std::stop_token);
+	using TheadLoopFunctionPtr = void (ThreadPool::*)(std::stop_token, unsigned int);
 
 	class Worker
 	{
 	public:
-		Worker(funcPtr funcPtr, ThreadPool* tpool, std::stop_token token);
+		Worker(TheadLoopFunctionPtr funcPtr, ThreadPool* tpool, std::stop_token token, unsigned int index);
 		Worker(Worker&& other) noexcept
 		{
 			m_thread = std::move(other.m_thread);
@@ -40,6 +40,7 @@ namespace tpool
 		bool joinable() const { return m_thread.joinable(); }
 		void join() { m_thread.join(); }
 
+		unsigned int m_index;	// index (number) of this Worker instance. Assigning at the time of creation
 		std::jthread m_thread;
 	};
 }

@@ -35,7 +35,7 @@ namespace tpool
 
 		for (auto i = 0;i < settings.threadCount; ++i)
 		{
-			m_workers.emplace_back(std::move(new Worker(&ThreadPool::workThreadLoop, this, m_stopSource.get_token())));
+			m_workers.emplace_back(std::move(new Worker(&ThreadPool::workThreadLoop, this, m_stopSource.get_token(), i)));
 		}
 
 		m_isAffinitySet = setThreadsAffinity();
@@ -100,7 +100,6 @@ namespace tpool
 			if (m_workers.empty())
 				break;
 
-			//while (!m_taskQueue->empty())
 			while (!m_taskScheduler.taskQueueEmpty())
 			{
 				std::this_thread::sleep_for(Milliseconds(500));
@@ -134,7 +133,7 @@ namespace tpool
 		
 #ifdef _DEBUG
 		std::ostringstream s;
-		s << "Queue size(): " << m_taskScheduler.taskQueueSize() << std::endl;
+		s << "Queue size(): " << m_taskScheduler.getTaskQueueSize() << std::endl;
 		DebugLog(s.str());
 #endif
 		m_shutdownTimePoint = HighResClock::now();
@@ -190,7 +189,7 @@ namespace tpool
 		return true;
 	}
 
-	void ThreadPool::workThreadLoop(std::stop_token stopToken)
+	void ThreadPool::workThreadLoop(std::stop_token stopToken, unsigned int workerIndex)
 	{
 		while (!m_startThreads.load())
 		{
@@ -199,7 +198,7 @@ namespace tpool
 
 		while (!stopToken.stop_requested())
 		{
-			if (auto task = m_taskScheduler.pop(); task.has_value())
+			if (auto task = m_taskScheduler.pop(workerIndex); task.has_value())
 			{
 				Task& taskObj = task.value();
 				if(taskObj.getState() != TaskState::Cancelled)

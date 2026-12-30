@@ -18,12 +18,11 @@ namespace tpool
 	public:
 		TaskScheduler(TaskPushSchedulingPolicy policy, const QueueSettings& queueSettings, unsigned int workerCount);
 
-		bool submit(Task&& task);
-		std::optional<Task> pop();
-		bool taskQueueEmpty() const { return m_taskQueue->empty(); }
-		size_t taskQueueSize() const { return m_taskQueue->size(); }
-		const common::FIFOPolicy getFIFOPolicy() const { return m_taskQueue->getPolicy(); }
-		const size_t getTaskQueueSize() const { return m_taskQueue->size(); }
+		bool submit(Task&& task, unsigned int workerIndex = 0);
+		std::optional<Task> pop(unsigned int workerIndex = 0);
+		bool taskQueueEmpty() const;
+		const common::FIFOPolicy getFIFOPolicy() const;
+		const size_t getTaskQueueSize() const;
 		
 		const TaskQueueType taskQueueType() const;
 		std::optional<TaskState> getTaskState(TaskID id);
@@ -36,7 +35,7 @@ namespace tpool
 		TaskScheduler& operator=(const TaskScheduler&) = delete;
 		TaskScheduler& operator=(TaskScheduler&&) = delete;
 
-		TaskPushSchedulingPolicy	m_pushSchedulingPolicy;
-		BaseTaskQueuePtr			m_taskQueue{nullptr};
+		TaskPushSchedulingPolicy		m_pushSchedulingPolicy;
+		BaseTaskQueuePtrVector			m_taskQueuesVector;
 	};
 }

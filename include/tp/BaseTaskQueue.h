@@ -10,6 +10,7 @@ namespace tpool
 {
 	class BaseTaskQueue;
 	using BaseTaskQueuePtr = std::shared_ptr<BaseTaskQueue>;
+	using BaseTaskQueuePtrVector = std::vector<BaseTaskQueuePtr>;
 
 	enum TaskQueueType
 	{
